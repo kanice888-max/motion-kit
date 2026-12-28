@@ -4,10 +4,10 @@
 
 ## 创作入口
 
-当前先做常用 UI Kit 控件。[项目指引](AGENTS.md)负责分工，[创作规则](DAILY.md)统一设计与验收。给作者派题时，指明身份并让其读取对应的任务单。
+当前先做常用 UI Kit 控件。两人从[选题池](TOPICS.md)每天各自选一题。Dot 选 D，Muse 选 M，先后顺序自定。[项目指引](AGENTS.md)负责分工，[创作规则](DAILY.md)统一设计与验收。
 
-- [Dot 任务单](briefs/DOT.md)　`你是 Dot。请在 motion-kit 根目录读取 AGENTS.md，按 DAILY.md 和 briefs/DOT.md 执行今天的指派。`
-- [Muse 任务单](briefs/MUSE.md)　`你是 Muse。请从 GitHub 私有仓库 kanice888-max/motion-kit 的 main 分支打开 briefs/MUSE.md，按其中链接读取项目指引、共用规则与视觉样稿，再核对今天的指派。`
+- [Dot 入口](briefs/DOT.md)　`你是 Dot。请在 motion-kit 根目录读取 AGENTS.md 和 briefs/DOT.md，按 TOPICS.md 与 DAILY.md 自选并完成今天的一件控件。`
+- [Muse 入口](briefs/MUSE.md)　`你是 Muse。请从 GitHub 私有仓库 kanice888-max/motion-kit 的 main 分支读取 briefs/MUSE.md，按其中链接读取项目指引、选题池、共用规则与视觉样稿，查上次记录，自选并完成今天的一件控件。`
 
 两人共享[黑白样稿与品牌色板](concepts/ambient-02/README.md)。项目文件只提供工作上下文，任务的启动方式另行安排。
 
