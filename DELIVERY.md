@@ -4,10 +4,30 @@
 
 | 作者 | 分支 | 唯一提交文件 |
 | --- | --- | --- |
-| Dot | `delivery/dot/YYYY-MM-DD-Dxx` | `works/dot/YYYY-MM-DD-Dxx/index.html` |
-| Muse | `delivery/muse/YYYY-MM-DD-Mxx` | `works/muse/YYYY-MM-DD-Mxx/index.html` |
+| Dot | `delivery/dot/YYYY-MM-DD-Dxx` | `works/dot/YYYY-MM-DD-Dxx/component.js` |
+| Muse | `delivery/muse/YYYY-MM-DD-Mxx` | `works/muse/YYYY-MM-DD-Mxx/component.js` |
 
-日期按香港时间开工日，题号取自[选题池](TOPICS.md)。文件为完整 UTF-8 HTML，含作品名 `<title>`、双主题交互、独立源码、最小用例、参数与依赖、实测和未测项。说明可放在源码注释里。离线打开即可用。
+日期按香港时间开工日，题号取自[选题池](TOPICS.md)。只交控件本身。网站统一提供卡片、背景、导航、详情、主题切换、使用示例、源码下载和 AI 接入说明。不要提交 HTML 页面、外层展示框、说明文档、截图或其他附件。作品名、操作和测试结果写在交付回报里。
+
+## 组件接口
+
+`component.js` 使用 UTF-8，只定义一个原生 JavaScript 函数。函数名用 `mk` 加当天题号，如 `mkD01`、`mkM01`。保留以下参数名和顺序，按实际控件实现内部逻辑。
+
+```js
+function mkD01(host, theme, changed, initialValue) {
+  let value = initialValue ?? false
+  host.dataset.theme = theme
+  // 在 host 内创建控件。用户操作改变 value 后调用 changed()。
+  return {
+    get value() { return value },
+    setTheme(next) { host.dataset.theme = next }
+  }
+}
+```
+
+- 控件的结构、样式、图标和逻辑都放在函数内。仅在自己的 `host` 内渲染，使用局部样式或 Shadow DOM，适应网站提供的宽度。不要依赖页面选择器、外部库或网络资源。
+- `theme` 为 `light` 或 `dark`。切换主题保留操作状态。首次挂载没有 `initialValue` 时给出合理默认值。当前 `value` 须可用 JSON 表示，且可作为初值恢复。无持久状态的操作可返回 `null`。
+- 网站收录时通过 [componentWidget](site/catalog.js) 对接现有模板。作者无需实现 `source`、`usage` 或改动 `site/`。已有两个试作沿用原接口。
 
 ## 先查重
 
@@ -19,7 +39,7 @@ Muse 可直接按这套步骤操作。Dot 的脚本不可用时也可用这套�
 
 1. 从最新 `main` 建立表中对应分支。若分支已存在，检查现有提交和差异。仅补缺少的步骤。已关闭或合并的 PR 直接返回原链接，不重开。
 2. 在该分支创建表中唯一文件并提交。核对远端文件和提交 SHA。相同内容跳过写入。已有内容不同、出现其他改动或发生冲突时停止并报告，禁止覆盖、强推或另起分支绕过。
-3. 确认相对 `main` 只有该文件。按来源分支查 PR，已有就复用，否则创建一个指向 `main` 的 PR。标题写作者、日期和题号，正文指向作品与自检说明。
+3. 确认相对 `main` 只有该文件。按来源分支查 PR，已有就复用，否则创建一个指向 `main` 的 PR。标题写作者、日期和题号，正文指向组件文件。
 4. 核对 PR 来源、目标、文件和状态，回报作品名、日期题号、提交和 PR 链接、关键操作及实测范围。到此结束。保留评审环节，作者不合并、不改站点、不推送到 `main` 或 `gh-pages`。
 
 ## 使用本地脚本
@@ -28,11 +48,11 @@ Muse 可直接按这套步骤操作。Dot 的脚本不可用时也可用这套�
 
 ```sh
 node scripts/submit.mjs --list dot
-node scripts/submit.mjs --check works/dot/2026-01-01-D01/index.html
-node scripts/submit.mjs works/dot/2026-01-01-D01/index.html
+node scripts/submit.mjs --check works/dot/2026-01-01-D01/component.js
+node scripts/submit.mjs works/dot/2026-01-01-D01/component.js
 ```
 
-第一行只查远端记录。第二行离线检查路径、日期、题号归属和 HTML 基本格式。第三行重新查重，以远端 main 为基准，只提交该文件，推送交付分支并创建或复用 PR。脚本不会切换当前分支或动原暂存区。视觉与交互由作者实测。脚本测试用 `node --test scripts/submit.test.mjs`。
+第一行只查远端记录。第二行离线检查路径、日期、题号归属、JS 语法与基本接口格式，拒绝整页 HTML。第三行重新查重，以远端 main 为基准，只提交该文件，推送交付分支并创建或复用 PR。脚本不会执行候选代码、切换当前分支或动原暂存区。视觉与交互由作者实测。脚本测试用 `node --test scripts/submit.test.mjs`。
 
 ## 中断与权限
 

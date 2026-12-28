@@ -10,6 +10,6 @@
 
 ## 交付
 
-在当天目录完成可离线打开的 `index.html`，含黑白两版、独立源码、最小用例、接入说明与实测范围。自检后直接运行 `node scripts/submit.mjs works/dot/YYYY-MM-DD-Dxx/index.html`，替换日期和题号。脚本不可用或缺 PR 时按[交付规则](../DELIVERY.md)用 GitHub 工具完成剩余步骤。
+按[组件接口](../DELIVERY.md#组件接口)只写 `component.js`，函数名为 `mkDxx`。控件响应网站的主题切换，不做展示卡片、独立网页或示例模板。自检后直接运行 `node scripts/submit.mjs works/dot/YYYY-MM-DD-Dxx/component.js`，替换日期和题号。脚本不可用或缺 PR 时按[交付规则](../DELIVERY.md)用 GitHub 工具完成剩余步骤。
 
 回报日期、编号、作品名、提交与 PR 链接、值得一试的操作和实测结果。剩余不超过 3 题时提醒补题。

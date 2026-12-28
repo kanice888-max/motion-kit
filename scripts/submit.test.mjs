@@ -1,10 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { inspect, inventory, upload } from './submit.mjs'
+
+function fixture(id) {
+  return `function mk${id}(host, theme, changed, initialValue) {
+    host.dataset.theme = theme
+    let value = initialValue ?? false
+    host.onclick = () => { value = !value; changed() }
+    return { get value() { return value }, setTheme(next) { host.dataset.theme = next } }
+  }`
+}
 
 function sandbox(t) {
   const root = fileURLToPath(new URL('../', import.meta.url))
@@ -25,8 +35,8 @@ function sandbox(t) {
   git('push', '-q', url, 'main')
   writeFileSync(join(cwd, 'unrelated.txt'), 'leave staged')
   git('add', 'unrelated.txt')
-  function make(author, key, text = '<html><title>测试</title></html>') {
-    const path = 'works/' + author + '/' + key + '/index.html'
+  function make(author, key, text = fixture(key.slice(-3))) {
+    const path = 'works/' + author + '/' + key + '/component.js'
     mkdirSync(dirname(join(cwd, path)), { recursive: true })
     writeFileSync(join(cwd, path), text)
     return inspect(cwd, path)
@@ -56,7 +66,7 @@ test('拒绝同日换题、跨日重题、覆盖已有内容、重建已关闭�
   send(item)
   assert.throws(() => send(make('dot', '2026-01-01-D02')), /占用/)
   assert.throws(() => send(make('dot', '2026-01-02-D01')), /占用/)
-  assert.throws(() => send(make('dot', '2026-01-01-D01', '<html><title>改</title></html>')), /禁止覆盖/)
+  assert.throws(() => send(make('dot', '2026-01-01-D01', fixture('D01') + '\n')), /禁止覆盖/)
   git('push', '-q', url, '--delete', item.branch)
   const prs = [{ branch: item.branch, state: 'closed', url: 'example' }]
   assert.throws(() => send(item, prs), /已结束/)
@@ -68,8 +78,37 @@ test('检查作者、选题池、日期、目录和文件格式', t => {
   assert.throws(() => make('dot', '2026-01-01-M01'), /归属/)
   assert.throws(() => make('dot', '2026-01-01-D99'), /题号/)
   assert.throws(() => make('muse', '2026-02-30-M01'), /日期/)
-  assert.throws(() => inspect(cwd, '../index.html'), /路径/)
-  assert.throws(() => make('dot', '2026-01-01-D01', ''), /HTML/)
+  assert.throws(() => inspect(cwd, '../component.js'), /路径/)
+  assert.throws(() => inspect(cwd, 'works/dot/2026-01-01-D01/index.html'), /路径/)
+  const check = source => make('dot', '2026-01-01-D01', source)
+  assert.throws(() => check('<html><title>测试</title></html>'), /只交组件/)
+  assert.throws(() => check(fixture('M01')), /挂载函数/)
+  assert.throws(() => check(fixture('D01').replace('setTheme', 'changeTheme')), /setTheme/)
+  assert.throws(() => check(fixture('D01').slice(0, -1)), SyntaxError)
+  assert.throws(() => check(fixture('D01') + '\nthrow Error("not executed")'), SyntaxError)
+})
+
+test('网站统一生成用法和导出片段，保持交互值和主题', () => {
+  const catalog = readFileSync(new URL('../site/catalog.js', import.meta.url), 'utf8')
+  const widget = runInNewContext(catalog + '\n' + fixture('D01') + '\ncomponentWidget(mkD01)',
+    { volumeSlider: {}, soundSelector: {} })
+  const host = { dataset: {} }
+  let count = 0
+  const control = widget.mount(host, 'dark', () => count++)
+  host.onclick()
+  control.setTheme('light')
+  assert.equal(count, 1)
+  assert.equal(control.value, true)
+  assert.equal(host.dataset.theme, 'light')
+  const snippet = widget.source(control.value, 'light')
+  assert.ok(snippet.includes(widget.usage(true, 'light')))
+  assert.doesNotMatch(snippet, /<html|<body/i)
+  const copy = { dataset: {} }
+  const scripts = [...snippet.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+  const result = runInNewContext(scripts.map(m => m[1]).join('\n'), { document: { getElementById: () => copy } })
+  assert.equal(result.value, true)
+  assert.equal(copy.dataset.theme, 'light')
+  assert.equal(widget.source('</script><script>', 'dark').match(/<script>/g).length, 2)
 })
 
 test('合并后即使原分支被清理也能查重', t => {

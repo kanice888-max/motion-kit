@@ -3,6 +3,7 @@ import { existsSync, lstatSync, readFileSync, realpathSync, unlinkSync } from 'n
 import { randomUUID } from 'node:crypto'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { Script } from 'node:vm'
 
 const repo = 'kanice888-max/motion-kit'
 const remote = 'https://github.com/' + repo + '.git'
@@ -11,8 +12,8 @@ const owners = { dot: 'D', muse: 'M' }
 
 export function inspect(cwd, file) {
   file = file.replaceAll('\\', '/').replace(/^\.\//, '')
-  const match = /^works\/(dot|muse)\/(\d{4}-\d{2}-\d{2})-([DM]\d{2})\/index\.html$/.exec(file)
-  if (!match) throw Error('路径应为 works/作者/YYYY-MM-DD-题号/index.html')
+  const match = /^works\/(dot|muse)\/(\d{4}-\d{2}-\d{2})-([DM]\d{2})\/component\.js$/.exec(file)
+  if (!match) throw Error('路径应为 works/作者/YYYY-MM-DD-题号/component.js')
   const [, author, date, id] = match
   const day = new Date(date + 'T00:00:00Z')
   if (!Number.isFinite(+day) || day.toISOString().slice(0, 10) !== date) throw Error('日期无效')
@@ -20,11 +21,20 @@ export function inspect(cwd, file) {
   if (owners[author] !== id[0] || !pool.includes('| ' + id + ' |')) throw Error('题号或归属不符')
   const path = join(realpathSync(cwd), file)
   if (realpathSync(path) !== path || !lstatSync(path).isFile()) throw Error('仅允许普通文件')
-  const html = readFileSync(path)
-  const title = /<title>\s*([^<]+?)\s*<\/title>/i.exec(html.toString())?.[1]?.trim()
-  if (!title || !/<\/html>/i.test(html.toString())) throw Error('请交付带有标题的完整 HTML')
+  const code = readFileSync(path)
+  const source = new TextDecoder('utf-8', { fatal: true }).decode(code)
+  if (/<(?:!doctype\s+html|\/?(?:html|head|body|script))(?=[\s/>])/i.test(source)) {
+    throw Error('只交组件，页面和脚本标签由网站生成')
+  }
+  const signature = /^\s*function\s+mk([DM]\d{2})\s*\(\s*host\s*,\s*theme\s*,\s*changed\s*,\s*initialValue\s*\)\s*\{/
+  if (signature.exec(source)?.[1] !== id || !/\bsetTheme\b/.test(source) || !/\bvalue\b/.test(source)) {
+    throw Error('请按 DELIVERY.md 提供 mk' + id + ' 的挂载函数、value 和 setTheme')
+  }
+  // Compile only. Never run a candidate as part of uploading it.
+  new Script(source, { filename: file })
+  new Script('(' + source.trim().replace(/;$/, '') + '\n)', { filename: file })
   const key = date + '-' + id
-  return { file, html, author, date, id, key, branch: 'delivery/' + author + '/' + key }
+  return { file, code, author, date, id, key, branch: 'delivery/' + author + '/' + key }
 }
 
 // Read only public PR metadata. Closed PRs still count after branch deletion.
@@ -65,7 +75,7 @@ export function inventory(cwd, url, author, prs) {
 // Build a single-file commit without touching the current branch or staging area.
 export function upload(cwd, url, item, records) {
   const { main, heads, keys, prs } = records
-  const { file, html, branch, key, date, id, author } = item
+  const { file, code, branch, key, date, id, author } = item
   for (const other of keys) {
     if (other !== key && (other.startsWith(date + '-') || other.endsWith('-' + id))) {
       throw Error('日期或题号已占用 ' + other)
@@ -81,7 +91,7 @@ export function upload(cwd, url, item, records) {
     git('fetch', '--no-tags', '--no-write-fetch-head', url, sha)
     const files = git('diff', '--name-only', main + '...' + sha)
     if (files) {
-      const oid = run(cwd, ['hash-object', '--stdin'], { input: html })
+      const oid = run(cwd, ['hash-object', '--stdin'], { input: code })
       if (files !== file || git('rev-parse', sha + ':' + file) !== oid) {
         throw Error('已有分支内容不同，请核对原作，禁止覆盖')
       }
@@ -93,7 +103,7 @@ export function upload(cwd, url, item, records) {
   const isolated = (...args) => run(cwd, args, { env: { ...process.env, GIT_INDEX_FILE: index } })
   try {
     isolated('read-tree', main)
-    const oid = run(cwd, ['hash-object', '-w', '--stdin'], { input: html })
+    const oid = run(cwd, ['hash-object', '-w', '--stdin'], { input: code })
     isolated('update-index', '--add', '--cacheinfo', '100644', oid, file)
     sha = git('commit-tree', isolated('write-tree'), '-p', main, '-m', 'Submit ' + author + ' ' + key)
     git('push', url, sha + ':refs/heads/' + branch)
@@ -123,7 +133,7 @@ async function main(args) {
     return
   }
   const check = first === '--check'
-  if (args.length !== (check ? 2 : 1)) throw Error('用法 node scripts/submit.mjs [--check] works/作者/YYYY-MM-DD-题号/index.html 或 --list dot|muse')
+  if (args.length !== (check ? 2 : 1)) throw Error('用法 node scripts/submit.mjs [--check] works/作者/YYYY-MM-DD-题号/component.js 或 --list dot|muse')
   const item = inspect(root, check ? second : first)
   console.log(item.file, '→', item.branch)
   if (check) return

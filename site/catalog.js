@@ -30,3 +30,22 @@ const library = [
 ];
 
 const ambient = ['sound-selector', 'volume-slider'];
+
+// New entries use widget: componentWidget(mkD01). The site owns the examples
+// and standalone document. Only the reviewed mount function travels with them.
+function componentWidget(mount) {
+  const id = 'host-' + mount.name;
+  function usage(value, theme) {
+    const initial = JSON.stringify(value).replaceAll('<', '\\u003c');
+    return `<div id="${id}"></div>
+<script>
+${mount.name}(document.getElementById('${id}'), '${theme}', () => {}, ${initial});
+</script>`;
+  }
+  return {
+    mount, usage,
+    source(value, theme) {
+      return `<script>\n${mount.toString()}\n</script>\n${usage(value, theme)}`;
+    }
+  };
+}
