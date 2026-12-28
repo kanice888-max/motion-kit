@@ -10,7 +10,7 @@
   --line: #e6e6ea;
   --accent: #505fe6;
   --tint: #ebeefe;
-  --pad: clamp(24px, 3vw, 52px);
+  --pad: clamp(24px, 3vw, 40px);
   --nav-width: clamp(205px, 18vw, 264px);
   --bar: clamp(90px, 8vw, 115px);
   font: 15px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -64,7 +64,7 @@ nav a:hover, .icon-button:hover { background: var(--stage); color: var(--ink); }
 nav a[aria-current] { background: var(--tint); color: var(--accent); font-weight: 620; }
 .qty { margin-left: auto; font-size: 13px; font-variant-numeric: tabular-nums; }
 nav h2 { border-top: 1px solid var(--line); margin: 19px 12px 7px; padding-top: 24px; font-size: 13px; font-weight: 450; color: var(--muted); }
-main { width: 100%; min-width: 0; max-width: 1520px; margin: 0 auto; padding: 0 var(--pad) 60px; }
+main { min-width: 0; padding: 0 var(--pad) 60px; }
 header { gap: 12px; }
 h1 { font-size: clamp(24px, 2vw, 31px); line-height: 1.35; font-weight: 650; letter-spacing: -.65px; }
 h1:focus { outline: none; }
@@ -77,10 +77,9 @@ kbd { font-family: inherit; font-size: 13px; line-height: 21px; text-align: cent
 .search:focus-within kbd, .search:has(input:not(:placeholder-shown)) kbd { display: none; }
 .icon-button { width: 42px; border-radius: 50%; flex: none; }
 #theme svg { width: 20px; height: 20px; }
-#gallery, .split {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 1.65vw, 28px);
-}
 #gallery {
+  display: grid;
+  /* Reserve free tracks so a short list never stretches across a wide screen. */
   grid-template-columns: repeat(auto-fill, minmax(clamp(250px, 20vw, 300px), 1fr));
   gap: clamp(14px, 1.3vw, 20px);
 }
@@ -117,7 +116,9 @@ kbd { font-family: inherit; font-size: 13px; line-height: 21px; text-align: cent
 #empty { color: var(--muted); text-align: center; margin: 8rem auto; }
 #clear { margin-top: 10px; color: var(--accent); min-height: 40px; }
 .back { gap: 8px; color: var(--muted); font-size: 14px; width: fit-content; min-height: 36px; margin: -12px 0 18px; }
-.split { align-items: center; gap: var(--pad); }
+/* Keep a single preview and its instructions together at the gallery's left edge. */
+#detail, #example { max-width: 1440px; }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--pad); }
 .split .stage { border: 1px solid var(--line); }
 .group-demo { gap: 32px; min-height: clamp(286px, 25vw, 370px); }
 .related, .docs { width: 100%; max-width: 530px; }
@@ -220,6 +221,10 @@ code { font: inherit; }
   #copy-code { padding-inline: 9px; }
   pre { padding: 16px; font-size: 13px; }
   #notice:not(:empty) { width: max-content; max-width: 90%; }
+}
+@media (min-width: 560px) and (max-width: 600px) {
+  #gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #gallery .stage, #gallery .part { padding-inline: 12px; }
 }
 @media (max-width: 448px) {
   .code-tools { display: grid; border-bottom: 0; }
