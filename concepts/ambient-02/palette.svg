@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2720" height="1484" viewBox="0 0 1360 742">
+<defs><linearGradient id="sw00" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#78CEFF"/><stop offset="1" stop-color="#BD9AFF"/></linearGradient><linearGradient id="sw01" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#FFC37E"/><stop offset="1" stop-color="#FF806A"/></linearGradient><linearGradient id="sw02" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#62CEE8"/><stop offset="1" stop-color="#7BE6AC"/></linearGradient><linearGradient id="ap0" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#FFC37E"/><stop offset="1" stop-color="#FF806A"/></linearGradient><linearGradient id="sw10" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#246DE3"/><stop offset="1" stop-color="#854BE2"/></linearGradient><linearGradient id="sw11" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#EA7019"/><stop offset="1" stop-color="#EB4351"/></linearGradient><linearGradient id="sw12" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#0088A5"/><stop offset="1" stop-color="#01996D"/></linearGradient><linearGradient id="ap1" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#EA7019"/><stop offset="1" stop-color="#EB4351"/></linearGradient></defs>
+<g transform="translate(0 0)">
+<rect x="0" y="0" width="680" height="742" rx="0" fill="#101014" opacity="1"/>
+<rect x="46" y="49.5" width="5.5" height="13" rx="2.75" fill="#94A4FF" opacity="1"/>
+<rect x="54" y="43.5" width="5.5" height="25" rx="2.75" fill="#94A4FF" opacity="1"/>
+<rect x="62" y="38.5" width="5.5" height="35" rx="2.75" fill="#94A4FF" opacity="1"/>
+<rect x="70" y="45.5" width="5.5" height="21" rx="2.75" fill="#94A4FF" opacity="1"/>
+<rect x="78" y="50.5" width="5.5" height="11" rx="2.75" fill="#94A4FF" opacity="1"/>
+<text x="98" y="65" font-family="Segoe UI" font-size="27" font-weight="650" text-anchor="start" fill="#F7F7F8">Motion Kit</text>
+<text x="633" y="63" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="end" fill="#AAAAAF">深色版</text>
+<rect x="46" y="108" width="588" height="1" rx="0" fill="#323238" opacity="1"/>
+<text x="46" y="153" font-family="Microsoft YaHei" font-size="16" font-weight="400" text-anchor="start" fill="#AAAAAF">品牌色</text>
+<text x="194" y="153" font-family="Microsoft YaHei" font-size="16" font-weight="400" text-anchor="start" fill="#AAAAAF">纯色</text>
+<text x="384" y="153" font-family="Microsoft YaHei" font-size="16" font-weight="400" text-anchor="start" fill="#AAAAAF">渐变</text>
+<text x="46" y="201" font-family="Microsoft YaHei" font-size="21" font-weight="600" text-anchor="start" fill="#F7F7F8">鸢尾蓝</text>
+<text x="46" y="230" font-family="Microsoft YaHei" font-size="15" font-weight="400" text-anchor="start" fill="#AAAAAF">主色</text>
+<rect x="194" y="174" width="166" height="47" rx="13" fill="#94A4FF" opacity="1"/>
+<rect x="384" y="174" width="250" height="47" rx="13" fill="url(#sw00)" opacity="1"/>
+<text x="194" y="244" font-family="Consolas" font-size="16" font-weight="400" text-anchor="start" fill="#AAAAAF">#94A4FF</text>
+<text x="384" y="244" font-family="Consolas" font-size="16" font-weight="400" text-anchor="start" fill="#AAAAAF">#78CEFF</text>
+<text x="634" y="244" font-family="Consolas" font-size="16" font-weight="400" text-anchor="end" fill="#AAAAAF">#BD9AFF</text>
+<text x="46" y="303" font-family="Microsoft YaHei" font-size="21" font-weight="600" text-anchor="start" fill="#F7F7F8">杏橙</text>
+<text x="46" y="332" font-family="Microsoft YaHei" font-size="15" font-weight="400" text-anchor="start" fill="#AAAAAF">辅助色</text>
+<rect x="194" y="276" width="166" height="47" rx="13" fill="#FF965C" opacity="1"/>
+<rect x="384" y="276" width="250" height="47" rx="13" fill="url(#sw01)" opacity="1"/>
+<text x="194" y="346" font-family="Consolas" font-size="16" font-weight="400" text-anchor="start" fill="#AAAAAF">#FF965C</text>
+<text x="384" y="346" font-family="Consolas" font-size="16" font-weight="400" text-anchor="start" fill="#AAAAAF">#FFC37E</text>
+<text x="634" y="346" font-family="Consolas" font-size="16" font-weight="400" text-anchor="end" fill="#AAAAAF">#FF806A</text>
+<text x="46" y="405" font-family="Microsoft YaHei" font-size="21" font-weight="600" text-anchor="start" fill="#F7F7F8">薄荷青</text>
+<text x="46" y="434" font-family="Microsoft YaHei" font-size="15" font-weight="400" text-anchor="start" fill="#AAAAAF">辅助色</text>
+<rect x="194" y="378" width="166" height="47" rx="13" fill="#63D8C2" opacity="1"/>
+<rect x="384" y="378" width="250" height="47" rx="13" fill="url(#sw02)" opacity="1"/>
+<text x="194" y="448" font-family="Consolas" font-size="16" font-weight="400" text-anchor="start" fill="#AAAAAF">#63D8C2</text>
+<text x="384" y="448" font-family="Consolas" font-size="16" font-weight="400" text-anchor="start" fill="#AAAAAF">#62CEE8</text>
+<text x="634" y="448" font-family="Consolas" font-size="16" font-weight="400" text-anchor="end" fill="#AAAAAF">#7BE6AC</text>
+<rect x="46" y="486" width="588" height="1" rx="0" fill="#323238" opacity="1"/>
+<rect x="46" y="520" width="588" height="180" rx="26" fill="#1B1B21" opacity="1"/>
+<rect x="241" y="551" width="1" height="118" rx="0" fill="#323238" opacity="1"/>
+<rect x="438" y="551" width="1" height="118" rx="0" fill="#323238" opacity="1"/>
+<rect x="83" y="605" width="10" height="25" rx="5" fill="#FF965C" opacity="0.37"/>
+<rect x="102" y="586" width="10" height="44" rx="5" fill="#FF965C" opacity="0.484"/>
+<rect x="121" y="573" width="10" height="57" rx="5" fill="#FF965C" opacity="0.562"/>
+<rect x="140" y="590" width="10" height="40" rx="5" fill="#FF965C" opacity="0.45999999999999996"/>
+<rect x="159" y="555" width="10" height="75" rx="5" fill="url(#ap0)" opacity="1"/>
+<rect x="178" y="581" width="10" height="49" rx="5" fill="#FF965C" opacity="0.514"/>
+<rect x="197" y="600" width="10" height="30" rx="5" fill="#FF965C" opacity="0.4"/>
+<text x="144" y="668" font-family="Microsoft YaHei" font-size="16" font-weight="500" text-anchor="middle" fill="#F7F7F8">能量</text>
+<rect x="272" y="585" width="3.6" height="16" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="278" y="579" width="3.6" height="28" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="284" y="583.5" width="3.6" height="19" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="290" y="572" width="3.6" height="42" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="296" y="578.5" width="3.6" height="29" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="302" y="565" width="3.6" height="56" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="308" y="573" width="3.6" height="40" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="314" y="581.5" width="3.6" height="23" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="320" y="585" width="3.6" height="16" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="326" y="579" width="3.6" height="28" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="332" y="568" width="3.6" height="50" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="338" y="556" width="3.6" height="74" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="344" y="566" width="3.6" height="54" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="350" y="577" width="3.6" height="32" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="356" y="572" width="3.6" height="42" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="362" y="581.5" width="3.6" height="23" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="368" y="585.5" width="3.6" height="15" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="374" y="583" width="3.6" height="20" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="380" y="577" width="3.6" height="32" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="386" y="571" width="3.6" height="44" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="392" y="581" width="3.6" height="24" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="398" y="585" width="3.6" height="16" rx="1.8" fill="#94A4FF" opacity="1"/>
+<rect x="404" y="587.5" width="3.6" height="11" rx="1.8" fill="#94A4FF" opacity="1"/>
+<text x="340" y="668" font-family="Microsoft YaHei" font-size="16" font-weight="500" text-anchor="middle" fill="#F7F7F8">声音</text>
+<circle cx="536" cy="593" r="34" fill="none" stroke="#323238" stroke-width="7"/>
+<circle cx="536" cy="593" r="34" fill="none" stroke="url(#sw02)" stroke-linecap="round" stroke-width="7" stroke-dasharray="146 220" transform="rotate(-90 536 593)"/>
+<text x="536" y="599" font-family="Segoe UI" font-size="17" font-weight="600" text-anchor="middle" fill="#F7F7F8">68%</text>
+<text x="536" y="668" font-family="Microsoft YaHei" font-size="16" font-weight="500" text-anchor="middle" fill="#F7F7F8">专注</text>
+</g>
+<g transform="translate(680 0)">
+<rect x="0" y="0" width="680" height="742" rx="0" fill="#F7F8FB" opacity="1"/>
+<rect x="46" y="49.5" width="5.5" height="13" rx="2.75" fill="#505FE6" opacity="1"/>
+<rect x="54" y="43.5" width="5.5" height="25" rx="2.75" fill="#505FE6" opacity="1"/>
+<rect x="62" y="38.5" width="5.5" height="35" rx="2.75" fill="#505FE6" opacity="1"/>
+<rect x="70" y="45.5" width="5.5" height="21" rx="2.75" fill="#505FE6" opacity="1"/>
+<rect x="78" y="50.5" width="5.5" height="11" rx="2.75" fill="#505FE6" opacity="1"/>
+<text x="98" y="65" font-family="Segoe UI" font-size="27" font-weight="650" text-anchor="start" fill="#141519">Motion Kit</text>
+<text x="633" y="63" font-family="Microsoft YaHei" font-size="17" font-weight="400" text-anchor="end" fill="#5D606C">浅色版</text>
+<rect x="46" y="108" width="588" height="1" rx="0" fill="#E1E3EB" opacity="1"/>
+<text x="46" y="153" font-family="Microsoft YaHei" font-size="16" font-weight="400" text-anchor="start" fill="#5D606C">品牌色</text>
+<text x="194" y="153" font-family="Microsoft YaHei" font-size="16" font-weight="400" text-anchor="start" fill="#5D606C">纯色</text>
+<text x="384" y="153" font-family="Microsoft YaHei" font-size="16" font-weight="400" text-anchor="start" fill="#5D606C">渐变</text>
+<text x="46" y="201" font-family="Microsoft YaHei" font-size="21" font-weight="600" text-anchor="start" fill="#141519">鸢尾蓝</text>
+<text x="46" y="230" font-family="Microsoft YaHei" font-size="15" font-weight="400" text-anchor="start" fill="#5D606C">主色</text>
+<rect x="194" y="174" width="166" height="47" rx="13" fill="#505FE6" opacity="1"/>
+<rect x="384" y="174" width="250" height="47" rx="13" fill="url(#sw10)" opacity="1"/>
+<text x="194" y="244" font-family="Consolas" font-size="16" font-weight="400" text-anchor="start" fill="#5D606C">#505FE6</text>
+<text x="384" y="244" font-family="Consolas" font-size="16" font-weight="400" text-anchor="start" fill="#5D606C">#246DE3</text>
+<text x="634" y="244" font-family="Consolas" font-size="16" font-weight="400" text-anchor="end" fill="#5D606C">#854BE2</text>
+<text x="46" y="303" font-family="Microsoft YaHei" font-size="21" font-weight="600" text-anchor="start" fill="#141519">杏橙</text>
+<text x="46" y="332" font-family="Microsoft YaHei" font-size="15" font-weight="400" text-anchor="start" fill="#5D606C">辅助色</text>
+<rect x="194" y="276" width="166" height="47" rx="13" fill="#E9591C" opacity="1"/>
+<rect x="384" y="276" width="250" height="47" rx="13" fill="url(#sw11)" opacity="1"/>
+<text x="194" y="346" font-family="Consolas" font-size="16" font-weight="400" text-anchor="start" fill="#5D606C">#E9591C</text>
+<text x="384" y="346" font-family="Consolas" font-size="16" font-weight="400" text-anchor="start" fill="#5D606C">#EA7019</text>
+<text x="634" y="346" font-family="Consolas" font-size="16" font-weight="400" text-anchor="end" fill="#5D606C">#EB4351</text>
+<text x="46" y="405" font-family="Microsoft YaHei" font-size="21" font-weight="600" text-anchor="start" fill="#141519">薄荷青</text>
+<text x="46" y="434" font-family="Microsoft YaHei" font-size="15" font-weight="400" text-anchor="start" fill="#5D606C">辅助色</text>
+<rect x="194" y="378" width="166" height="47" rx="13" fill="#009583" opacity="1"/>
+<rect x="384" y="378" width="250" height="47" rx="13" fill="url(#sw12)" opacity="1"/>
+<text x="194" y="448" font-family="Consolas" font-size="16" font-weight="400" text-anchor="start" fill="#5D606C">#009583</text>
+<text x="384" y="448" font-family="Consolas" font-size="16" font-weight="400" text-anchor="start" fill="#5D606C">#0088A5</text>
+<text x="634" y="448" font-family="Consolas" font-size="16" font-weight="400" text-anchor="end" fill="#5D606C">#01996D</text>
+<rect x="46" y="486" width="588" height="1" rx="0" fill="#E1E3EB" opacity="1"/>
+<rect x="46" y="520" width="588" height="180" rx="26" fill="#FFFFFF" opacity="1"/>
+<rect x="241" y="551" width="1" height="118" rx="0" fill="#E1E3EB" opacity="1"/>
+<rect x="438" y="551" width="1" height="118" rx="0" fill="#E1E3EB" opacity="1"/>
+<rect x="83" y="605" width="10" height="25" rx="5" fill="#E9591C" opacity="0.37"/>
+<rect x="102" y="586" width="10" height="44" rx="5" fill="#E9591C" opacity="0.484"/>
+<rect x="121" y="573" width="10" height="57" rx="5" fill="#E9591C" opacity="0.562"/>
+<rect x="140" y="590" width="10" height="40" rx="5" fill="#E9591C" opacity="0.45999999999999996"/>
+<rect x="159" y="555" width="10" height="75" rx="5" fill="url(#ap1)" opacity="1"/>
+<rect x="178" y="581" width="10" height="49" rx="5" fill="#E9591C" opacity="0.514"/>
+<rect x="197" y="600" width="10" height="30" rx="5" fill="#E9591C" opacity="0.4"/>
+<text x="144" y="668" font-family="Microsoft YaHei" font-size="16" font-weight="500" text-anchor="middle" fill="#141519">能量</text>
+<rect x="272" y="585" width="3.6" height="16" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="278" y="579" width="3.6" height="28" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="284" y="583.5" width="3.6" height="19" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="290" y="572" width="3.6" height="42" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="296" y="578.5" width="3.6" height="29" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="302" y="565" width="3.6" height="56" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="308" y="573" width="3.6" height="40" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="314" y="581.5" width="3.6" height="23" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="320" y="585" width="3.6" height="16" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="326" y="579" width="3.6" height="28" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="332" y="568" width="3.6" height="50" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="338" y="556" width="3.6" height="74" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="344" y="566" width="3.6" height="54" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="350" y="577" width="3.6" height="32" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="356" y="572" width="3.6" height="42" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="362" y="581.5" width="3.6" height="23" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="368" y="585.5" width="3.6" height="15" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="374" y="583" width="3.6" height="20" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="380" y="577" width="3.6" height="32" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="386" y="571" width="3.6" height="44" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="392" y="581" width="3.6" height="24" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="398" y="585" width="3.6" height="16" rx="1.8" fill="#505FE6" opacity="1"/>
+<rect x="404" y="587.5" width="3.6" height="11" rx="1.8" fill="#505FE6" opacity="1"/>
+<text x="340" y="668" font-family="Microsoft YaHei" font-size="16" font-weight="500" text-anchor="middle" fill="#141519">声音</text>
+<circle cx="536" cy="593" r="34" fill="none" stroke="#E1E3EB" stroke-width="7"/>
+<circle cx="536" cy="593" r="34" fill="none" stroke="url(#sw12)" stroke-linecap="round" stroke-width="7" stroke-dasharray="146 220" transform="rotate(-90 536 593)"/>
+<text x="536" y="599" font-family="Segoe UI" font-size="17" font-weight="600" text-anchor="middle" fill="#141519">68%</text>
+<text x="536" y="668" font-family="Microsoft YaHei" font-size="16" font-weight="500" text-anchor="middle" fill="#141519">专注</text>
+</g>
+</svg>
