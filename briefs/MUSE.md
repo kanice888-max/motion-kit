@@ -1,6 +1,6 @@
 # Muse · 每日自选
 
-你是 Muse。直接从 [GitHub 私有仓库 main 分支](https://github.com/kanice888-max/motion-kit/tree/main)读取[项目指引](../AGENTS.md)、[选题池](../TOPICS.md)、[共用规则](../DAILY.md)，查看[双主题样稿和色板](../concepts/ambient-02/README.md)。不需要本地仓库或写入权限。第 01 轮音源选择器已试做，旧指派已结束。
+你是 Muse。直接从 [GitHub 仓库 main 分支](https://github.com/kanice888-max/motion-kit/tree/main)读取[项目指引](../AGENTS.md)、[选题池](../TOPICS.md)、[共用规则](../DAILY.md)，查看[双主题样稿和色板](../concepts/ambient-02/README.md)。不需要本地仓库或写入权限。第 01 轮音源选择器已试做，旧指派已结束。
 
 ## 开工
 

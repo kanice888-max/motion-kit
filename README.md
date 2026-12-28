@@ -2,12 +2,26 @@
 
 面向网页与应用开发的动态 UI 组件库。让设计师、开发者和 AI 能按使用场景找到组件，试用它，理解适用边界，再把它接入自己的产品。
 
+[在线试用组件](https://kanice888-max.github.io/motion-kit/) · [环境音组合示例](https://kanice888-max.github.io/motion-kit/#/examples/ambient)
+
+## 本地预览
+
+在项目根目录运行 `node preview.mjs`，访问 [Motion Kit 首页](http://127.0.0.1:4173/)。无需安装依赖。端口被占用时可运行 `node preview.mjs 4174`，使用对应端口。服务只监听本机，在前台运行时按 Ctrl+C 停止。
+
+首页收录 Dot 的刻度滑杆与 Muse 的分段音源选择器两个试作。直接在卡片上操作，点底部名称行进详情，或从左侧进入[环境音面板](http://127.0.0.1:4173/#/examples/ambient)一起试用。切换页面保留当前值，刷新恢复到海浪和 68%。面板只演示交互，不播放声音。
+
+详情页可下载含当前设置的独立 HTML，或复制用法、完整源码和给 AI 的接入说明。站点使用原生 HTML、CSS 和 JavaScript，组件实现位于 [site/components](site/components/)，目录和搜索词由 [site/catalog.js](site/catalog.js) 管理。
+
+## 网站发布
+
+网站源码在 `main` 分支的 `site/` 下。GitHub Pages 使用 `gh-pages` 分支的根目录。确认要发布时，在项目根目录运行 `git subtree push --prefix=site origin gh-pages`，将已提交的站点文件同步到发布分支。
+
 ## 创作入口
 
 当前先做常用 UI Kit 控件。两人从[选题池](TOPICS.md)每天各自选一题。Dot 选 D，Muse 选 M，先后顺序自定。[项目指引](AGENTS.md)负责分工，[创作规则](DAILY.md)统一设计与验收。
 
 - [Dot 入口](briefs/DOT.md)　`你是 Dot。请在 motion-kit 根目录读取 AGENTS.md 和 briefs/DOT.md，按 TOPICS.md 与 DAILY.md 自选并完成今天的一件控件。`
-- [Muse 入口](briefs/MUSE.md)　`你是 Muse。请从 GitHub 私有仓库 kanice888-max/motion-kit 的 main 分支读取 briefs/MUSE.md，按其中链接读取项目指引、选题池、共用规则与视觉样稿，查上次记录，自选并完成今天的一件控件。`
+- [Muse 入口](briefs/MUSE.md)　`你是 Muse。请从 GitHub 仓库 kanice888-max/motion-kit 的 main 分支读取 briefs/MUSE.md，按其中链接读取项目指引、选题池、共用规则与视觉样稿，查上次记录，自选并完成今天的一件控件。`
 
 两人共享[黑白样稿与品牌色板](concepts/ambient-02/README.md)。项目文件只提供工作上下文，任务的启动方式另行安排。
 

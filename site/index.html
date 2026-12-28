@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>全部组件 · Motion Kit</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <script>
+    try {
+      const preferred = localStorage.getItem('motion-kit-theme');
+      if (preferred === 'dark' || preferred === 'light') document.documentElement.dataset.theme = preferred;
+    } catch {}
+    document.documentElement.dataset.theme ||= matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="components/volume-slider.js"></script>
+  <script defer src="components/sound-selector.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="brand" viewBox="0 0 28 28"><path stroke-width="3.5" d="M4 12v5m5-10v14m5-18v22m5-16v10m5-8v5"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="M3 7 12 2.6 21 7 12 11.5Z M2.5 12l9.5 4.6 9.5-4.6M2.5 17l9.5 4.6 9.5-4.6"/></symbol>
+    <symbol id="inputs" viewBox="0 0 24 24"><path d="M3 5h4m4 0h10M3 12h11m4 0h3M3 19h6m4 0h8"/><circle cx="9" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="19" r="2"/></symbol>
+    <symbol id="choices" viewBox="0 0 24 24"><path d="m2 6 2 2 4-5m-6 14 2 2 4-5M12 6h9m-9 11h9"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="7.6"/><path d="m16.2 16.2 5 5"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.45 1.45M17.55 17.55 19 19M5 19l1.45-1.45M17.55 6.45 19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/></symbol>
+  </svg>
+  <div class="shell">
+    <aside>
+      <div class="brand-row">
+        <button id="toggle-nav" class="icon-button" aria-label="切换导航" aria-expanded="false" aria-controls="navigation"><svg aria-hidden="true"><use href="#menu"/></svg></button>
+        <a href="#/" class="brand"><svg aria-hidden="true"><use href="#brand"/></svg>Motion Kit</a>
+      </div>
+      <nav id="navigation" aria-label="组件库导航">
+        <a href="#/" data-route="/"><svg aria-hidden="true"><use href="#grid"/></svg>全部组件<span id="total" class="qty"></span></a>
+        <a href="#/examples/ambient" data-route="/examples/ambient"><svg aria-hidden="true"><use href="#layers"/></svg>组合示例</a>
+        <h2>组件分类</h2>
+        <div id="categories"></div>
+      </nav>
+    </aside>
+    <main>
+      <header>
+        <h1 id="title" tabindex="-1">全部组件</h1>
+        <label class="search">
+          <svg aria-hidden="true"><use href="#search"/></svg>
+          <input id="query" type="search" aria-label="搜索组件或用途" placeholder="搜索组件或用途" autocomplete="off" maxlength="80">
+          <kbd>/</kbd>
+        </label>
+        <button class="icon-button" id="theme" aria-label="切换主题"><svg aria-hidden="true"><use href="#moon"/></svg></button>
+      </header>
+      <a class="back" id="return" hidden><svg aria-hidden="true"><use href="#back"/></svg><span></span></a>
+      <section id="gallery" aria-label="组件预览"></section>
+      <div id="empty" hidden>
+        <p role="status">没有找到匹配的组件</p>
+        <button id="clear">清空搜索</button>
+      </div>
+      <section id="example" class="split" hidden aria-label="环境音组合示例">
+        <div class="stage group-demo" id="combined"></div>
+        <div class="related">
+          <h2>用到的组件</h2>
+          <div id="parts"></div>
+          <p class="hint">仅演示交互，不播放声音或更改系统音量。</p>
+        </div>
+      </section>
+      <section id="detail" hidden aria-label="组件详情">
+        <div class="split">
+          <div class="stage" id="solo"></div>
+          <div class="docs">
+            <h2 id="family"></h2>
+            <p id="description"></p>
+            <p class="hint" id="keyboard"></p>
+            <div class="actions">
+              <button id="download-code"><svg aria-hidden="true"><use href="#download"/></svg>下载 HTML</button>
+              <a href="#/examples/ambient">在组合示例中试用<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <div class="code-tools">
+          <div role="group" aria-label="切换代码内容">
+            <button data-mode="usage" aria-pressed="true">当前用法</button>
+            <button data-mode="source" aria-pressed="false">完整源码</button>
+            <button data-mode="ai" aria-pressed="false">给 AI 的说明</button>
+          </div>
+          <button id="copy-code"><svg aria-hidden="true"><use href="#copy"/></svg><span>复制用法</span></button>
+        </div>
+        <p class="hint" id="dependency"></p>
+        <pre tabindex="0" aria-label="代码与说明"><code id="code"></code></pre>
+        <p id="notice" role="status"></p>
+      </section>
+      <noscript>请开启 JavaScript 试用组件。</noscript>
+    </main>
+  </div>
+</body>
+</html>
