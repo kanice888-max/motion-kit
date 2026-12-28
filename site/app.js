@@ -21,7 +21,8 @@ function makeLink(entry, caption) {
   const link = document.createElement('a');
   link.className = 'part';
   link.href = '#/components/' + entry.id;
-  link.innerHTML = `<strong>${entry.name}</strong><small></small>${icons('arrow')}`;
+  link.innerHTML = `<strong></strong><small></small>${icons('arrow')}`;
+  link.querySelector('strong').textContent = entry.name;
   link.querySelector('small').textContent = caption;
   return link;
 }

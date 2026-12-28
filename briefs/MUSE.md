@@ -12,3 +12,7 @@
 按[组件接口](../DELIVERY.md#组件接口)只写 `component.js`，函数名为 `mkMxx`。控件响应网站的主题切换，不做展示卡片、独立网页或示例模板。自检后按[远程交付步骤](../DELIVERY.md#使用-github-工具)直接在 `delivery/muse/YYYY-MM-DD-Mxx` 分支提交 `works/muse/YYYY-MM-DD-Mxx/component.js` 并创建 PR。
 
 回报日期、编号、作品名、提交与 PR 链接、值得一试的操作和实测结果。剩余不超过 3 题时提醒补题。
+
+## 审核通过后
+
+Muse 负责自己的 M 系列控件上线。用户通过本次送审版本后，用已授权的 GitHub 工具执行[审核后发布](../DELIVERY.md#审核后发布)，核对版本、合并自己的 PR、跟踪收录和 Pages 部署、验证线上组件并返回链接。全程无需本地仓库。未通过时停在送审阶段。

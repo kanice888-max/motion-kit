@@ -1,7 +1,13 @@
 // Preview mounts, search terms, usage notes and exports share each entry.
 const libraryGroups = [
+  { id: 'actions', name: '按钮与操作' },
   { id: 'choices', name: '选择与设置' },
-  { id: 'inputs', name: '输入与编辑' }
+  { id: 'inputs', name: '输入与编辑' },
+  { id: 'navigation', name: '导航' },
+  { id: 'overlays', name: '浮层' },
+  { id: 'feedback', name: '反馈' },
+  { id: 'layout', name: '浏览与布局' },
+  { id: 'data', name: '数据与内容' }
 ];
 
 const soundLabels = { rain: '雨声', wave: '海浪', wind: '微风' };
@@ -30,6 +36,17 @@ const library = [
 ];
 
 const ambient = ['sound-selector', 'volume-slider'];
+
+function addDelivery(entry, mount) {
+  library.push({
+    ...entry, widget: componentWidget(mount),
+    keywords: [entry.author, entry.key, entry.date, entry.keyboard].join(' '),
+    dependency: '先引入完整源码中的 ' + mount.name + ' 函数，再使用下方标记和初始化代码。',
+    format: value => value == null ? '' : JSON.stringify(value),
+    prompt: value => '用 ' + mount.name + ' 接入' + entry.name + '，' + entry.description +
+      '。初值为 ' + JSON.stringify(value) + '。在 changed 回调中读取实例的 value，切换主题时调用 setTheme。'
+  });
+}
 
 // New entries use widget: componentWidget(mkD01). The site owns the examples
 // and standalone document. Only the reviewed mount function travels with them.

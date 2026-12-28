@@ -14,7 +14,7 @@
 
 ## 网站发布
 
-网站源码在 `main` 分支的 `site/` 下。GitHub Pages 使用 `gh-pages` 分支的根目录。确认要发布时，在项目根目录运行 `git subtree push --prefix=site origin gh-pages`，将已提交的站点文件同步到发布分支。
+网站源码在 `main` 分支的 `site/` 下。用户审核通过后，Dot 和 Muse 各自按[发布步骤](DELIVERY.md#审核后发布)合并自己的 PR 并回验线上结果。[GitHub Actions](.github/workflows/pages.yml) 核对版本与来源，生成网站和[每日收录清单](https://kanice888-max.github.io/motion-kit/deliveries.json)，自动部署到 Pages。只有构建输出 `dist/` 会部署。原来的 `gh-pages` 分支保留历史，不再用 subtree 推送。预览脚本仅展示基础模板和两个试作。
 
 ## 创作入口
 
