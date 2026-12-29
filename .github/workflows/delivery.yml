@@ -5,27 +5,31 @@ on:
   pull_request:
     branches: [main]
     types: [opened, edited, synchronize, reopened, ready_for_review]
+  # Recheck already-open deliveries when the publisher is upgraded or restarted.
+  push:
+    branches: [main]
+    paths: ['.github/workflows/delivery.yml', 'scripts/delivery.mjs']
+  workflow_dispatch:
 permissions: {}
 concurrency:
-  group: delivery-${{ github.event.pull_request.number }}
+  group: delivery-${{ github.event.pull_request.number || 'recheck' }}
   cancel-in-progress: false
 jobs:
   validate:
     if: >-
       github.repository == 'kanice888-max/motion-kit' &&
       github.actor == github.repository_owner &&
-      github.event.pull_request.user.login == github.repository_owner &&
-      startsWith(github.event.pull_request.head.ref, 'delivery/') &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      !github.event.pull_request.draft
+      ((github.event_name != 'pull_request' && github.ref == 'refs/heads/main') ||
+       (github.event.pull_request.user.login == github.repository_owner &&
+        startsWith(github.event.pull_request.head.ref, 'delivery/') &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        !github.event.pull_request.draft))
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: read
     outputs:
-      ready: ${{ steps.check.outputs.ready }}
-      id: ${{ steps.check.outputs.id }}
-      sha: ${{ steps.check.outputs.sha }}
+      deliveries: ${{ steps.check.outputs.deliveries }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,11 +46,16 @@ jobs:
   publish:
     needs: validate
     if: >-
-      needs.validate.outputs.ready == 'true' &&
+      needs.validate.outputs.deliveries != '[]' &&
       github.repository == 'kanice888-max/motion-kit' &&
       github.actor == github.repository_owner &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        delivery: ${{ fromJSON(needs.validate.outputs.deliveries) }}
     permissions:
       contents: write
       pull-requests: write
@@ -55,9 +64,9 @@ jobs:
       - name: Merge only the self-checked revision
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ needs.validate.outputs.sha }}
-          TOPIC: ${{ needs.validate.outputs.id }}
+          PR: ${{ matrix.delivery.number }}
+          HEAD_SHA: ${{ matrix.delivery.sha }}
+          TOPIC: ${{ matrix.delivery.id }}
         run: |
           set -euo pipefail
           endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR"

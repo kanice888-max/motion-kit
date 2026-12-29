@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 import { build, collect, topics, verify } from './pages.mjs'
-import { preflight, selfChecked } from './delivery.mjs'
+import { pending, preflight, selfChecked } from './delivery.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const read = file => readFileSync(file, 'utf8')
@@ -48,6 +48,11 @@ test('只有当前版本、单一作者自检标记和合法组件可自动合�
   const file = 'works/muse/2026-01-01-M04/component.js'
   const snapshot = { number: 2, head, body, base: { repo, ref: 'main' }, user: owner, state: 'open', changed_files: 1 }
   const event = { sender: owner, number: 2, pull_request: snapshot }
+  assert.deepEqual(pending(event, () => assert.fail()), [event])
+  const rows = [snapshot, { ...snapshot, draft: true }, { ...snapshot, body: null },
+    { ...snapshot, user: { login: 'other' } }, { ...snapshot, head: { ...head, repo: null } }]
+  assert.deepEqual(pending({ sender: owner }, () => rows), [event])
+  assert.throws(() => pending({ sender: { login: 'other' } }, () => rows))
   const code = 'function mkM04(host, theme, changed, initialValue) { throw Error("禁止执行"); return { value: 1, setTheme() {} } }'
   const meta = {
     'pulls/2': snapshot,

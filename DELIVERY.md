@@ -65,5 +65,5 @@ node scripts/submit.mjs --self-checked works/dot/2026-01-01-D01/component.js
 ## 中断与权限
 
 - 上传或建 PR 受阻时先查远端状态，保留原文件和题号，使用 GitHub 工具补齐剩余步骤。禁止把令牌写进文件、聊天或提交。
-- 校验失败时查看日志，修复后重新自检并更新原 PR 正文中的版本号。已合并后若发布触发失败，从 main 重跑或手动启动 Motion Kit Pages，不重复合并。
+- 校验失败时查看日志，修复后重新自检并更新原 PR 正文中的版本号。旧 PR 未触发时从 main 运行 Motion Kit delivery，系统仅补查已标记当前版本自检通过的交付。已合并后若发布触发失败，从 main 重跑或手动启动 Motion Kit Pages，不重复合并。
 - 不改站点模板、其他作者的文件或工作流，不直接推送 main 或 gh-pages。

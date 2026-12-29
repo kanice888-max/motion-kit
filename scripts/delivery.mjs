@@ -43,11 +43,31 @@ export function preflight(root, event, api) {
   return { id: item.id, sha, ready }
 }
 
+export function pending(event, api) {
+  if (event.sender?.login !== owner) throw Error('只允许本仓库作者触发交付')
+  if (event.pull_request) return [event]
+  const events = []
+  for (let page = 1; ; page++) {
+    const rows = api('pulls?state=open&base=main&per_page=100&page=' + page)
+    for (const pr of rows) {
+      if (pr.user.login === owner && !pr.draft && pr.head.repo?.full_name === repo &&
+          pr.head.ref.startsWith('delivery/') && selfChecked(pr.body, pr.head.sha)) {
+        events.push({ number: pr.number, sender: event.sender, pull_request: pr })
+      }
+    }
+    if (rows.length < 100) return events
+  }
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))
   const api = path => JSON.parse(execFileSync('gh', ['api', 'repos/' + repo + '/' + path],
     { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }))
-  const { id, sha, ready } = preflight(process.cwd(), event, api)
-  console.log(id, sha, ready ? '自检版本匹配，进入自动合并' : '等待作者在 PR 正文记录当前版本的自检结果')
-  appendFileSync(process.env.GITHUB_OUTPUT, 'id=' + id + '\nsha=' + sha + '\nready=' + ready + '\n')
+  const deliveries = []
+  for (const candidate of pending(event, api)) {
+    const { id, sha, ready } = preflight(process.cwd(), candidate, api)
+    console.log(id, sha, ready ? '自检版本匹配，进入自动合并' : '等待作者在 PR 正文记录当前版本的自检结果')
+    if (ready) deliveries.push({ number: candidate.number, id, sha })
+  }
+  appendFileSync(process.env.GITHUB_OUTPUT, 'deliveries=' + JSON.stringify(deliveries) + '\n')
 }
