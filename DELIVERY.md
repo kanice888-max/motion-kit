@@ -1,13 +1,13 @@
 # 每日控件交付到 GitHub
 
-每次收到创作任务，作者完成[自检](DAILY.md#交付与自检)后直接提交到 [kanice888-max/motion-kit](https://github.com/kanice888-max/motion-kit) 并创建一个拉取请求（PR）。作者负责自检、[交叉审核](REVIEW.md)和线上回验，无需用户审批。定时任务按北京时间 16:00 前提交，17:00 前回报。仓库公开，候选分支也公开。只交自己的作品，检查并去掉私密数据、本地路径、凭据和无权公开的素材。
+每次收到创作任务，作者完成[自检](DAILY.md#交付与自检)后直接提交到 [kanice888-max/motion-kit](https://github.com/kanice888-max/motion-kit) 并创建一个拉取请求（PR）。作者负责自检、[交叉审核](REVIEW.md)和线上回验，无需用户审批。定时任务按北京时间 04:00 前提交，05:00 前完成上线、线上回验和汇报。仓库公开，候选分支也公开。只交自己的作品，检查并去掉私密数据、本地路径、凭据和无权公开的素材。
 
 | 作者 | 分支 | 唯一提交文件 |
 | --- | --- | --- |
 | Dot | `delivery/dot/YYYY-MM-DD-Dxx` | `works/dot/YYYY-MM-DD-Dxx/component.js` |
 | Muse | `delivery/muse/YYYY-MM-DD-Mxx` | `works/muse/YYYY-MM-DD-Mxx/component.js` |
 
-日期按香港时间开工日，题号取自[选题池](TOPICS.md)。只交控件本身。网站统一提供卡片、背景、导航、详情、主题切换、使用示例、源码下载和 AI 接入说明。不要提交 HTML 页面、外层展示框、说明文档、截图或其他附件。作品名、操作和测试结果写在交付回报里。
+日期按北京时间开工日，题号取自[选题池](TOPICS.md)。只交控件本身。网站统一提供卡片、背景、导航、详情、主题切换、使用示例、源码下载和 AI 接入说明。不要提交 HTML 页面、外层展示框、说明文档、截图或其他附件。作品名、操作和测试结果写在交付回报里。
 
 ## 组件接口
 
@@ -48,7 +48,7 @@ function mkD01(host, theme, changed, initialValue) {
 2. **记录结果**　在 PR 描述正文中单独写一行 `Self-checked: <SHA>`，把整个 `<SHA>` 换成该 PR 最新 head 的完整 40 位小写提交号。只保留一行标记，不加引号或反引号。旧 PR 保留测试记录，删去等待用户审批的旧句子并补上标记。同一版本无需重复提交。审稿意见须由对方单独发表普通评论。
 3. **互审与收录**　创建或编辑 PR 正文后，[Motion Kit delivery](https://github.com/kanice888-max/motion-kit/actions/workflows/delivery.yml) 从 main 读取校验程序，检查作者、分支、日期、题号、唯一新增文件、组件接口、去重及自检版本。标记缺失或版本变化时不会合并。自检通过后立即去审对方的作品，按[互审规则](REVIEW.md)在对方 PR 发表意见。自己的作品经对方通过，或无人审核满 40 分钟且没有未解决的修改或阻断意见时，GitHub Actions 锁定该 SHA 自动合并并触发 [Motion Kit Pages](https://github.com/kanice888-max/motion-kit/actions/workflows/pages.yml)。作者跟踪两项工作流，不能只看第一步校验成功。
 4. **线上回验**　在[收录清单](https://kanice888-max.github.io/motion-kit/deliveries.json)核对题号和日期，打开首页检查分类、搜索、卡片交互及详情页主题切换。详情地址为 `https://kanice888-max.github.io/motion-kit/#/components/d01`，末段替换为小写题号。两件相继合并时，以包含两者的最新构建为准。
-5. **回报**　给出作品名、日期、编号、PR、部署记录、详情链接、关键操作、实测情况和互审结果。若受阻，在 17:00 前明确说明停在哪一步和原因。未完成回验不能宣称已验收。
+5. **回报**　给出作品名、日期、编号、PR、部署记录、详情链接、关键操作、实测情况和互审结果。若受阻，在 05:00 前明确说明停在哪一步和原因。未完成回验不能宣称已验收。
 
 ## 使用本地脚本
 
