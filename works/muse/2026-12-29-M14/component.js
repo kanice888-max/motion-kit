@@ -60,7 +60,8 @@ function mkM14(host, theme, changed, initialValue) {
     }
     .wrap.dark .avatar { background: linear-gradient(135deg, #78ceff, #bd9aff); color: #14151c; }
     .meta { flex: 1; min-width: 0; }
-    .from { font-size: 15px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
+    .from { font-size: 15px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+    .sender { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .from time { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: auto; flex: none; }
     .subject { font-size: 13px; color: var(--muted); margin-top: 2px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -171,7 +172,9 @@ function mkM14(host, theme, changed, initialValue) {
   const toast = root.querySelector('.toast');
   const bar = root.querySelector('.bar');
   root.querySelector('.avatar').textContent = mailData.sender.slice(0, 1);
-  root.querySelector('.sender').textContent = mailData.sender;
+  const senderEl = root.querySelector('.sender');
+  senderEl.textContent = mailData.sender;
+  senderEl.title = mailData.sender;
   root.querySelector('.from time').textContent = mailData.time;
   root.querySelector('.subject').textContent = mailData.subject;
   root.querySelector('.toast small').textContent = '「' + mailData.subject + '」';
@@ -228,10 +231,12 @@ function mkM14(host, theme, changed, initialValue) {
 
   function confirmArchive() {
     stopCountdown();
+    // 仅当焦点仍在本组件内（撤销按钮）时才转移，宿主外部焦点原样保留
+    const focusInside = root.activeElement === undoBtn;
     phase = 'done';
     paint();
     notify();
-    againBtn.focus({ preventScroll: true });
+    if (focusInside) againBtn.focus({ preventScroll: true });
   }
 
   archiveBtn.addEventListener('click', () => {
