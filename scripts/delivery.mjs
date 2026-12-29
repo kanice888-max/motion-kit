@@ -1,0 +1,53 @@
+import { execFileSync } from 'node:child_process'
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { collect, validatePR } from './pages.mjs'
+import { inspect } from './submit.mjs'
+
+const repo = 'kanice888-max/motion-kit'
+const owner = 'kanice888-max'
+
+export function selfChecked(body, sha) {
+  const markers = (body ?? '').split(/\r?\n/).filter(line => line.startsWith('Self-checked:'))
+  return markers.length === 1 && markers[0].trim() === 'Self-checked: ' + sha
+}
+
+// Use only the trusted base's scripts. The candidate is a data blob, never a checkout.
+export function preflight(root, event, api) {
+  const { number, sender, pull_request: snapshot } = event
+  if (sender.login !== owner || !Number.isSafeInteger(number)) throw Error('交付来源不符')
+  const pr = api('pulls/' + number)
+  const sha = pr.head.sha
+  if (pr.state !== 'open' || pr.user.login !== owner || pr.number !== number ||
+      sha !== snapshot.head.sha || !/^[a-f0-9]{40}$/.test(sha)) throw Error('PR 作者、状态或版本已变')
+  const match = /^delivery\/(dot|muse)\/(\d{4}-\d{2}-\d{2}-[DM]\d{2})$/.exec(pr.head.ref)
+  if (!match) throw Error('分支名不符')
+  const file = 'works/' + match[1] + '/' + match[2] + '/component.js'
+  validatePR({ branch: match[0] }, pr)
+  const files = api('pulls/' + number + '/files')
+  const tree = api('git/trees/' + sha + '?recursive=1')
+  const entry = tree.tree.find(item => item.path === file)
+  if (files.length !== 1 || files[0].filename !== file || files[0].status !== 'added' ||
+      tree.truncated || entry?.mode !== '100644' || entry.type !== 'blob' || files[0].sha !== entry.sha) {
+    throw Error('只允许新增本人目录的单个常规组件文件')
+  }
+  const blob = api('git/blobs/' + entry.sha)
+  if (blob.encoding !== 'base64' || blob.sha !== entry.sha) throw Error('无法确认文件版本')
+  const path = join(root, file)
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, Buffer.from(blob.content, 'base64'), { flag: 'wx' })
+  const item = inspect(root, file)
+  collect(root, () => {})
+  const ready = selfChecked(snapshot.body, sha) && selfChecked(pr.body, sha)
+  return { id: item.id, sha, ready }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'))
+  const api = path => JSON.parse(execFileSync('gh', ['api', 'repos/' + repo + '/' + path],
+    { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }))
+  const { id, sha, ready } = preflight(process.cwd(), event, api)
+  console.log(id, sha, ready ? '自检版本匹配，进入自动合并' : '等待作者在 PR 正文记录当前版本的自检结果')
+  appendFileSync(process.env.GITHUB_OUTPUT, 'id=' + id + '\nsha=' + sha + '\nready=' + ready + '\n')
+}

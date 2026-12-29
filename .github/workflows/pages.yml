@@ -8,6 +8,8 @@ on:
       - 'scripts/pages.mjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
+  repository_dispatch:
+    types: [motion-kit-publish]
 
 permissions: {}
 concurrency:

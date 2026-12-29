@@ -30,20 +30,17 @@ export function validatePR(item, pr) {
       pr.changed_files !== 1 || pr.draft) throw Error('交付分支、目标或文件数量不符')
 }
 
-// The author records the exact user-approved revision in the squash title.
+// The bot records the exact self-checked revision in the squash title.
 // Only a matching merged PR and its original blob can enter the public build.
-export function verify(item, commit, pr, files, reviews = []) {
+export function verify(item, commit, pr, files) {
   validatePR(item, pr)
-  const review = reviews.filter(r => r.user?.login === 'kanice888-max' &&
-    ['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(r.state)).at(-1)
-  const approved = pr.merged_by?.login === 'kanice888-max' ||
-    (review?.state === 'APPROVED' && review.commit_id === pr.head.sha)
-  if (!pr.merged || !approved ||
+  if (!pr.merged || pr.user?.login !== 'kanice888-max' ||
+      pr.merged_by?.login !== 'github-actions[bot]' ||
       pr.merge_commit_sha !== commit.sha ||
       commit.title !== 'Publish ' + item.id + ' (#' + pr.number + ') ' + pr.head.sha ||
       files.length !== 1 || files[0].status !== 'added' ||
       files[0].filename !== item.file || files[0].sha !== commit.blob) {
-    throw Error('未找到匹配的已审合并记录 ' + item.file)
+    throw Error('未找到匹配的自动合并记录 ' + item.file)
   }
 }
 
@@ -61,9 +58,7 @@ function checkOrigin(item) {
   if (!number) throw Error('缺少发布记录 ' + item.file)
   const blob = git('rev-parse', 'HEAD:' + item.file)
   const pr = api(number)
-  const reviews = pr.merged_by?.login === 'kanice888-max' ? [] : api(number + '/reviews?per_page=100')
-  if (reviews.length === 100) throw Error('审核历史过长，请核对 PR #' + number)
-  verify(item, { sha, title, blob }, pr, api(number + '/files'), reviews)
+  verify(item, { sha, title, blob }, pr, api(number + '/files'))
 }
 
 export function collect(root, authorize) {
@@ -116,16 +111,7 @@ export function build(root, entries, out) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = process.cwd()
-  if (process.argv[2] === '--pr') {
-    const pr = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).pull_request
-    const file = git('diff', '--name-only', '--diff-filter=A', pr.base.sha + '...' + pr.head.sha)
-    const item = inspect(root, file)
-    validatePR(item, pr)
-    collect(root, () => {})
-    console.log('交付格式通过', item.id, pr.head.sha)
-  } else {
-    const entries = collect(root, checkOrigin)
-    build(root, entries, join(root, 'dist'))
-    console.log('已收录每日组件', entries.map(e => e.id))
-  }
+  const entries = collect(root, checkOrigin)
+  build(root, entries, join(root, 'dist'))
+  console.log('已收录每日组件', entries.map(e => e.id))
 }

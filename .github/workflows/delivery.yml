@@ -1,20 +1,77 @@
 name: Motion Kit delivery
 on:
-  pull_request:
+  # Run the default branch's validator, including for PRs opened before this workflow.
+  pull_request_target:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
-permissions:
-  contents: read
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+permissions: {}
+concurrency:
+  group: delivery-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 jobs:
   validate:
-    if: startsWith(github.head_ref, 'delivery/') && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    if: >-
+      github.repository == 'kanice888-max/motion-kit' &&
+      github.actor == github.repository_owner &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      startsWith(github.event.pull_request.head.ref, 'delivery/') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+      id: ${{ steps.check.outputs.id }}
+      sha: ${{ steps.check.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          ref: refs/heads/main
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - run: node scripts/pages.mjs --pr
+      - id: check
+        run: node scripts/delivery.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  publish:
+    needs: validate
+    if: needs.validate.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # No checkout, repository scripts or candidate code in the write-enabled job.
+      - name: Merge only the self-checked revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ needs.validate.outputs.sha }}
+          TOPIC: ${{ needs.validate.outputs.id }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR"
+          # GitHub can briefly recalculate mergeability while the other author publishes.
+          for delay in 0 4 10; do
+            sleep "$delay"
+            gh api "$endpoint" | jq -e --arg sha "$HEAD_SHA" '
+              .state == "open" and (.draft | not) and .base.ref == "main" and
+              .head.sha == $sha and .changed_files == 1 and
+              ([.body | split("\n")[] | select(startswith("Self-checked:")) | rtrimstr("\r")] == ["Self-checked: " + $sha])
+            ' >/dev/null
+            if gh api -X PUT "$endpoint/merge" -f sha="$HEAD_SHA" -f merge_method=squash \
+              -f commit_title="Publish $TOPIC (#$PR) $HEAD_SHA" | jq -e '.merged == true'; then
+              exit 0
+            fi
+          done
+          exit 1
+      # A push by GITHUB_TOKEN won't start another push workflow.
+      - name: Start the Pages build on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=motion-kit-publish

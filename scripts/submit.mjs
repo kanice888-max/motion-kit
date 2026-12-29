@@ -113,12 +113,13 @@ export function upload(cwd, url, item, records) {
   }
 }
 
-function createPR({ branch, author, key, file }) {
+function createPR({ branch, author, key, file }, sha, checked) {
   const gh = join(process.env.ProgramFiles || 'C:\\Program Files', 'GitHub CLI', 'gh.exe')
+  const body = '组件 ' + file + (checked ? '\n\nSelf-checked: ' + sha : '')
   try {
     return execFileSync(existsSync(gh) ? gh : 'gh', [
       'pr', 'create', '--repo', repo, '--base', 'main', '--head', branch,
-      '--title', '[' + author + '] ' + key, '--body', '候选作品 ' + file + '。请按 DAILY.md 评审黑白主题、交互与复用。'
+      '--title', '[' + author + '] ' + key, '--body', body
     ], { cwd: root, encoding: 'utf8', windowsHide: true, env: { ...process.env, GH_PROMPT_DISABLED: '1' } }).trim()
   } catch {
     throw Error('已提交，待建 PR。请用 GitHub 工具核对并补建 ' + branch + ' → main，或登录 gh 后重跑同一命令。')
@@ -133,14 +134,17 @@ async function main(args) {
     return
   }
   const check = first === '--check'
-  if (args.length !== (check ? 2 : 1)) throw Error('用法 node scripts/submit.mjs [--check] works/作者/YYYY-MM-DD-题号/component.js 或 --list dot|muse')
-  const item = inspect(root, check ? second : first)
+  const checked = first === '--self-checked'
+  if (args.length !== (check || checked ? 2 : 1)) throw Error('用法 node scripts/submit.mjs [--check|--self-checked] works/作者/YYYY-MM-DD-题号/component.js 或 --list dot|muse')
+  const item = inspect(root, check || checked ? second : first)
   console.log(item.file, '→', item.branch)
   if (check) return
   const records = inventory(root, remote, item.author, await history())
   const { sha, prior } = upload(root, remote, item, records)
   console.log('https://github.com/' + repo + '/commit/' + sha)
-  console.log(prior?.url || createPR(item))
+  console.log(prior?.url || createPR(item, sha, checked))
+  if (prior && checked) console.log('已有 PR，按 DELIVERY.md 核对并更新正文中的 Self-checked: ' + sha)
+  if (!checked) console.log('尚未声明自检通过。实测完成后在 PR 正文单独一行添加 Self-checked: ' + sha)
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
