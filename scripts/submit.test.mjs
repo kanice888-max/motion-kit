@@ -60,11 +60,21 @@ test('两位作者同日提交互相独立，保留本地暂存区，重跑复�
   assert.equal(git('diff', '--cached', '--name-only'), 'unrelated.txt')
 })
 
-test('拒绝同日换题、跨日重题、覆盖已有内容、重建已关闭的 PR', t => {
+test('同一作者同日可交不同题，重跑复用原提交，仍检查历史编号', t => {
+  const { make, send } = sandbox(t)
+  const first = make('dot', '2026-01-02-D01')
+  const second = make('dot', '2026-01-02-D02')
+  const prior = send(first)
+  assert.throws(() => send(second, [{ branch: 'delivery/dot/2026-01-01-D02', state: 'closed' }]), /题号重复/)
+  const next = send(second)
+  assert.notEqual(next.sha, prior.sha)
+  assert.equal(send(second).sha, next.sha)
+})
+
+test('拒绝跨日重题、覆盖已有内容、重建已关闭的 PR', t => {
   const { make, send, git, url } = sandbox(t)
   const item = make('dot', '2026-01-01-D01')
   send(item)
-  assert.throws(() => send(make('dot', '2026-01-01-D02')), /占用/)
   assert.throws(() => send(make('dot', '2026-01-02-D01')), /占用/)
   assert.throws(() => send(make('dot', '2026-01-01-D01', fixture('D01') + '\n')), /禁止覆盖/)
   git('push', '-q', url, '--delete', item.branch)

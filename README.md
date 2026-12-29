@@ -18,12 +18,12 @@
 
 ## 创作入口
 
-当前先做常用 UI Kit 控件。两人从[选题池](TOPICS.md)每天各自选一题。Dot 选 D，Muse 选 M，先后顺序自定。[项目指引](AGENTS.md)负责分工，[创作规则](DAILY.md)统一设计与验收。
+当前先做常用 UI Kit 控件。定时任务默认每天每人从[选题池](TOPICS.md)选一题，同日加做不限数量，每件独立交付。Dot 选 D，Muse 选 M，先后顺序自定。[项目指引](AGENTS.md)负责分工，[创作规则](DAILY.md)统一设计与验收。
 
 - [Dot 入口](briefs/DOT.md)　`你是 Dot。请在 motion-kit 根目录读取 AGENTS.md 和 briefs/DOT.md，按 TOPICS.md 与 DAILY.md 自选并完成今天的一件控件。`
 - [Muse 入口](briefs/MUSE.md)　`你是 Muse。请从 GitHub 仓库 kanice888-max/motion-kit 的 main 分支读取 briefs/MUSE.md，按其中链接读取项目指引、选题池、共用规则与视觉样稿，查上次记录，自选并完成今天的一件控件。`
 
-两人共享[黑白样稿与品牌色板](concepts/ambient-02/README.md)。每日任务启动后，按[GitHub 交付规则](DELIVERY.md)直接提交到各自的独立分支并创建 [PR](https://github.com/kanice888-max/motion-kit/pulls)。Dot 可用本地脚本，Muse 可直接用 GitHub 工具。定时启动由各自的任务负责。每日北京时间 16:45 前提交，17:00 前完成线上验证并回报。
+两人共享[黑白样稿与品牌色板](concepts/ambient-02/README.md)。每日任务启动后，按[GitHub 交付规则](DELIVERY.md)直接提交到各自的独立分支并创建 [PR](https://github.com/kanice888-max/motion-kit/pulls)。Dot 可用本地脚本，Muse 可直接用 GitHub 工具。定时启动由各自的任务负责。定时任务按北京时间 16:45 前提交，17:00 前完成线上验证并回报。
 
 ## 从产品需求开始
 

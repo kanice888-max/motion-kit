@@ -78,6 +78,22 @@ test('只有当前版本、单一作者自检标记和合法组件可自动合�
   assert.throws(() => check(), /常规组件/)
 })
 
+test('同一天可收录整个选题池，目录没有按作者或日期限量', t => {
+  const tmp = workspace(t)
+  const pool = topics(read(join(tmp, 'TOPICS.md')))
+  for (const id of pool.keys()) {
+    const author = id.startsWith('D') ? 'dot' : 'muse'
+    const dir = join(tmp, 'works', author, '2026-01-01-' + id)
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 'component.js'), 'function mk' + id + '(host, theme, changed, initialValue) { return { value: null, setTheme() {} } }')
+  }
+  const entries = collect(tmp, () => {})
+  assert.equal(entries.length, pool.size)
+  const out = join(tmp, 'dist')
+  build(tmp, entries, out)
+  assert.deepEqual(new Set(JSON.parse(read(join(out, 'deliveries.json'))).map(e => e.key)), new Set(pool.keys()))
+})
+
 test('两位作者同日收录，保留现有试作、分类、搜索、详情和导出', t => {
   const tmp = workspace(t)
   function add(author, day, id) {

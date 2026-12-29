@@ -75,11 +75,9 @@ export function inventory(cwd, url, author, prs) {
 // Build a single-file commit without touching the current branch or staging area.
 export function upload(cwd, url, item, records) {
   const { main, heads, keys, prs } = records
-  const { file, code, branch, key, date, id, author } = item
+  const { file, code, branch, key, id, author } = item
   for (const other of keys) {
-    if (other !== key && (other.startsWith(date + '-') || other.endsWith('-' + id))) {
-      throw Error('日期或题号已占用 ' + other)
-    }
+    if (other !== key && other.endsWith('-' + id)) throw Error('题号重复，已占用 ' + other)
   }
   const prior = prs.find(p => p.branch === branch)
   if (prior?.state === 'closed') throw Error('原 PR 已结束，请查看 ' + prior.url)

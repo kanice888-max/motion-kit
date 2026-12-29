@@ -71,9 +71,7 @@ export function collect(root, authorize) {
     for (const key of readdirSync(dir)) {
       const file = 'works/' + author + '/' + key + '/component.js'
       const item = inspect(root, file)
-      const day = author + '/' + item.date
-      if (used.has(item.id) || used.has(day)) throw Error('日期或题号重复 ' + key)
-      used.add(day)
+      if (used.has(item.id)) throw Error('题号重复 ' + key)
       used.add(item.id)
       authorize(item)
       const source = item.code.toString()

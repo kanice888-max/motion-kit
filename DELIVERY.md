@@ -1,6 +1,6 @@
 # 每日控件交付到 GitHub
 
-每次收到每日创作任务，作者完成[自检](DAILY.md#交付与自检)后直接提交到 [kanice888-max/motion-kit](https://github.com/kanice888-max/motion-kit) 并创建一个拉取请求（PR）。作者负责自检、触发自动发布和线上回验，无需用户审批。北京时间 16:45 前提交，17:00 前上线并回报。仓库公开，候选分支也公开。只交自己的作品，检查并去掉私密数据、本地路径、凭据和无权公开的素材。
+每次收到创作任务，作者完成[自检](DAILY.md#交付与自检)后直接提交到 [kanice888-max/motion-kit](https://github.com/kanice888-max/motion-kit) 并创建一个拉取请求（PR）。作者负责自检、触发自动发布和线上回验，无需用户审批。定时任务按北京时间 16:45 前提交，17:00 前上线并回报。仓库公开，候选分支也公开。只交自己的作品，检查并去掉私密数据、本地路径、凭据和无权公开的素材。
 
 | 作者 | 分支 | 唯一提交文件 |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ function mkD01(host, theme, changed, initialValue) {
 
 ## 先查重
 
-开始前及提交前分别核对自己的 [交付分支](https://github.com/kanice888-max/motion-kit/branches/all)、[全部 PR](https://github.com/kanice888-max/motion-kit/pulls?q=is%3Apr)（含关闭和合并）及 `main` 上的 `works/作者/`，以本仓库来源分支的日期和编号为准。再合并本地或会话中未上传的记录。相同日期沿用同题，跨日不重用编号。无法确认历史时先恢复记录，不盲选。
+开始前及提交前分别核对自己的 [交付分支](https://github.com/kanice888-max/motion-kit/branches/all)、[全部 PR](https://github.com/kanice888-max/motion-kit/pulls?q=is%3Apr)（含关闭和合并）及 `main` 上的 `works/作者/`，以本仓库来源分支的日期和编号为准。再合并本地或会话中未上传的记录。日期仅记录开工日，同日数量不限。加做时每件使用不同的未用题号、目录、分支和 PR。重试原任务沿用原编号，跨日也不重用已选编号。无法确认历史时先恢复记录，不盲选。
 
 ## 使用 GitHub 工具
 
