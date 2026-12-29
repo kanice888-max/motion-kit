@@ -1,9 +1,18 @@
 function mkM14(host, theme, changed, initialValue) {
   // @name 归档邮件后撤销
   // @keyboard Tab 聚焦归档或撤销按钮，空格或回车执行；撤销按钮出现后自动获焦
-  // value: 'inbox' | 'archived'（撤销窗口内仍可恢复，超时确认）
-  let value = initialValue === 'archived' ? 'archived' : 'inbox';
-  let phase = value === 'archived' ? 'done' : 'idle'; // idle | pending | done
+  // initialValue 可为 'inbox' | 'archived'，或 { status, id, sender, subject, time }
+  // value 始终为 { status: 'inbox'|'pending'|'archived', id, sender, subject, time }
+  const init = (initialValue && typeof initialValue === 'object') ? initialValue : {};
+  const mailData = {
+    id: typeof init.id === 'string' ? init.id : 'mail-1',
+    sender: typeof init.sender === 'string' ? init.sender : '周子航',
+    subject: typeof init.subject === 'string' ? init.subject : 'Q3 复盘纪要与下周排期确认',
+    time: typeof init.time === 'string' ? init.time : '09:41'
+  };
+  const initStatus = init.status || initialValue;
+  let phase = initStatus === 'archived' ? 'done'
+    : initStatus === 'pending' ? 'pending' : 'idle'; // idle | pending | done
   let timer = null;
   const WINDOW_MS = 5000;
   const reduced = typeof matchMedia === 'function' &&
@@ -107,9 +116,7 @@ function mkM14(host, theme, changed, initialValue) {
       transform-origin: left; transform: scaleX(1);
     }
     .wrap.dark .bar { background: linear-gradient(90deg, #78ceff, #bd9aff); }
-    .wrap.pending .bar { animation: drain ${WINDOW_MS}ms linear forwards; }
-    .toast:hover .bar, .toast:focus-within .bar { animation-play-state: paused; }
-    @keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+    /* 进度条由 JS 按真实剩余时间驱动，悬停暂停与计时共用同一状态 */
     .done-note {
       position: absolute; inset: 0 0 auto 0;
       display: flex; align-items: center; gap: 10px;
@@ -127,15 +134,14 @@ function mkM14(host, theme, changed, initialValue) {
     .again:hover { background: var(--hover); }
     @media (prefers-reduced-motion: reduce) {
       .mail-clip, .mail, .toast, .done-note, .toast .check path { transition: none; }
-      .wrap.pending .bar { animation: none; transform: scaleX(1); }
     }
   </style>
   <div class="wrap">
     <div class="mail-clip"><div class="mail">
-      <div class="avatar" aria-hidden="true">周</div>
+      <div class="avatar" aria-hidden="true"></div>
       <div class="meta">
-        <div class="from">周子航<time>09:41</time></div>
-        <div class="subject">Q3 复盘纪要与下周排期确认</div>
+        <div class="from"><span class="sender"></span><time></time></div>
+        <div class="subject"></div>
       </div>
       <button class="archive" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M3 5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="m10 14 2 2 2-2"/></svg>
@@ -145,7 +151,7 @@ function mkM14(host, theme, changed, initialValue) {
     <div class="slot">
       <div class="toast" role="status">
         <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span>
-        <span class="msg">已归档 1 封邮件<small>「Q3 复盘纪要与下周排期确认」</small></span>
+        <span class="msg">已归档 1 封邮件<small></small></span>
         <button class="undo" type="button">撤销</button>
         <span class="bar" aria-hidden="true"></span>
       </div>
@@ -163,6 +169,12 @@ function mkM14(host, theme, changed, initialValue) {
   const undoBtn = root.querySelector('.undo');
   const againBtn = root.querySelector('.again');
   const toast = root.querySelector('.toast');
+  const bar = root.querySelector('.bar');
+  root.querySelector('.avatar').textContent = mailData.sender.slice(0, 1);
+  root.querySelector('.sender').textContent = mailData.sender;
+  root.querySelector('.from time').textContent = mailData.time;
+  root.querySelector('.subject').textContent = mailData.subject;
+  root.querySelector('.toast small').textContent = '「' + mailData.subject + '」';
 
   function paint() {
     wrap.classList.toggle('dark', host.dataset.theme === 'dark');
@@ -170,65 +182,95 @@ function mkM14(host, theme, changed, initialValue) {
     wrap.classList.toggle('done', phase === 'done');
     clip.style.height = phase === 'idle' ? mail.offsetHeight + 'px' : '0px';
     clip.style.opacity = phase === 'idle' ? '1' : '0';
+    // 隐藏分支不进 Tab 顺序
+    archiveBtn.disabled = phase !== 'idle';
+    undoBtn.disabled = phase !== 'pending';
+    againBtn.disabled = phase !== 'done';
   }
 
-  function setValue(next) {
-    if (value !== next) {
-      value = next;
-      if (typeof changed === 'function') changed();
-    }
+  function notify() {
+    if (typeof changed === 'function') changed();
   }
+
+  let deadline = 0, remain = WINDOW_MS, tick = null;
+  function drawBar() {
+    const left = timer ? Math.max(deadline - Date.now(), 0) : remain;
+    bar.style.transform = 'scaleX(' + (left / WINDOW_MS) + ')';
+  }
+  function startCountdown() {
+    remain = WINDOW_MS;
+    deadline = Date.now() + remain;
+    clearTimeout(timer); clearInterval(tick);
+    timer = setTimeout(confirmArchive, remain);
+    tick = setInterval(drawBar, 50);
+    drawBar();
+  }
+  function pauseCountdown() {
+    if (!timer) return;
+    remain = Math.max(deadline - Date.now(), 0);
+    clearTimeout(timer); timer = null;
+    clearInterval(tick); tick = null;
+    drawBar();
+  }
+  function resumeCountdown() {
+    if (phase !== 'pending' || timer) return;
+    deadline = Date.now() + remain;
+    timer = setTimeout(confirmArchive, remain);
+    tick = setInterval(drawBar, 50);
+    drawBar();
+  }
+  function stopCountdown() {
+    clearTimeout(timer); timer = null;
+    clearInterval(tick); tick = null;
+  }
+  toast.onmouseenter = pauseCountdown;
+  toast.onmouseleave = resumeCountdown;
 
   function confirmArchive() {
-    timer = null;
+    stopCountdown();
     phase = 'done';
-    setValue('archived');
     paint();
+    notify();
+    againBtn.focus({ preventScroll: true });
   }
 
   archiveBtn.addEventListener('click', () => {
     if (phase !== 'idle') return;
     phase = 'pending';
     paint();
+    notify();
     undoBtn.focus({ preventScroll: true });
-    clearTimeout(timer);
-    let remain = WINDOW_MS, startedAt = Date.now();
-    timer = setTimeout(confirmArchive, remain);
-    // 悬停 Toast 时暂停倒计时（进度条同步暂停），移开按剩余时间续跑
-    const pause = () => {
-      if (timer) { clearTimeout(timer); timer = null; remain -= Date.now() - startedAt; }
-    };
-    const resume = () => {
-      if (phase === 'pending' && !timer) {
-        startedAt = Date.now();
-        timer = setTimeout(confirmArchive, Math.max(remain, 0));
-      }
-    };
-    toast.onmouseenter = pause;
-    toast.onmouseleave = resume;
+    startCountdown();
   });
 
   undoBtn.addEventListener('click', () => {
     if (phase !== 'pending') return;
-    clearTimeout(timer); timer = null;
+    stopCountdown();
     phase = 'idle';
-    setValue('inbox');
     paint();
+    notify();
     archiveBtn.focus({ preventScroll: true });
   });
 
   againBtn.addEventListener('click', () => {
     phase = 'idle';
-    setValue('inbox');
     paint();
+    notify();
     archiveBtn.focus({ preventScroll: true });
   });
 
   paint();
   requestAnimationFrame(paint);
+  if (phase === 'pending') startCountdown();
 
   return {
-    get value() { return value; },
+    get value() {
+      return {
+        status: phase === 'pending' ? 'pending' : phase === 'done' ? 'archived' : 'inbox',
+        id: mailData.id, sender: mailData.sender,
+        subject: mailData.subject, time: mailData.time
+      };
+    },
     setTheme(next) {
       host.dataset.theme = next;
       paint();
