@@ -46,6 +46,15 @@ export function preflight(root, event, api) {
 export function pending(event, api) {
   if (event.sender?.login !== owner) throw Error('只允许本仓库作者触发交付')
   if (event.pull_request) return [event]
+  if (event.issue) {
+    if (!event.issue.pull_request || !Number.isSafeInteger(event.issue.number) ||
+        event.comment?.user?.login !== owner || !event.comment.body.startsWith('MK-Review: ')) return []
+    const pr = api('pulls/' + event.issue.number)
+    if (pr.user.login !== owner || pr.draft || pr.head.repo?.full_name !== repo ||
+        pr.base.ref !== 'main' || !pr.head.ref.startsWith('delivery/') || !selfChecked(pr.body, pr.head.sha) ||
+        (pr.state !== 'open' && !(pr.merged && pr.merged_by?.login === 'github-actions[bot]'))) return []
+    return [{ number: pr.number, sender: event.sender, pull_request: pr }]
+  }
   const events = []
   for (let page = 1; ; page++) {
     const rows = api('pulls?state=open&base=main&per_page=100&page=' + page)
@@ -65,8 +74,15 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }))
   const deliveries = []
   for (const candidate of pending(event, api)) {
+    // A late review can only update the bot's existing note, never republish.
+    if (event.issue && candidate.pull_request.merged) {
+      const { ref, sha } = candidate.pull_request.head
+      const id = ref.match(/-([DM]\d{2})$/)?.[1]
+      if (id) deliveries.push({ number: candidate.number, id, sha })
+      continue
+    }
     const { id, sha, ready } = preflight(process.cwd(), candidate, api)
-    console.log(id, sha, ready ? '自检版本匹配，进入自动合并' : '等待作者在 PR 正文记录当前版本的自检结果')
+    console.log(id, sha, ready ? '自检版本匹配，进入交叉审核' : '等待作者在 PR 正文记录当前版本的自检结果')
     if (ready) deliveries.push({ number: candidate.number, id, sha })
   }
   appendFileSync(process.env.GITHUB_OUTPUT, 'deliveries=' + JSON.stringify(deliveries) + '\n')

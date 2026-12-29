@@ -5,21 +5,25 @@ on:
   pull_request:
     branches: [main]
     types: [opened, edited, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created, edited]
   # Recheck already-open deliveries when the publisher is upgraded or restarted.
   push:
     branches: [main]
-    paths: ['.github/workflows/delivery.yml', 'scripts/delivery.mjs']
+    paths: ['.github/workflows/delivery.yml', 'scripts/delivery.mjs', 'scripts/review.mjs', '.github/workflows/review.yml']
   workflow_dispatch:
 permissions: {}
 concurrency:
-  group: delivery-${{ github.event.pull_request.number || 'recheck' }}
+  group: delivery-${{ github.event.pull_request.number || github.event.issue.number || 'recheck' }}
   cancel-in-progress: false
 jobs:
   validate:
     if: >-
       github.repository == 'kanice888-max/motion-kit' &&
       github.actor == github.repository_owner &&
-      ((github.event_name != 'pull_request' && github.ref == 'refs/heads/main') ||
+      ((github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+        startsWith(github.event.comment.body, 'MK-Review: ')) ||
+       ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main') ||
        (github.event.pull_request.user.login == github.repository_owner &&
         startsWith(github.event.pull_request.head.ref, 'delivery/') &&
         github.event.pull_request.head.repo.full_name == github.repository &&
@@ -38,6 +42,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+      - run: node --test scripts/review.test.mjs
       - id: check
         run: node scripts/delivery.mjs
         env:
@@ -50,42 +55,15 @@ jobs:
       github.repository == 'kanice888-max/motion-kit' &&
       github.actor == github.repository_owner &&
       (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      max-parallel: 1
       matrix:
         delivery: ${{ fromJSON(needs.validate.outputs.deliveries) }}
     permissions:
       contents: write
       pull-requests: write
-    steps:
-      # No checkout, repository scripts or candidate code in the write-enabled job.
-      - name: Merge only the self-checked revision
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ matrix.delivery.number }}
-          HEAD_SHA: ${{ matrix.delivery.sha }}
-          TOPIC: ${{ matrix.delivery.id }}
-        run: |
-          set -euo pipefail
-          endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR"
-          # GitHub can briefly recalculate mergeability while the other author publishes.
-          for delay in 0 4 10; do
-            sleep "$delay"
-            gh api "$endpoint" | jq -e --arg sha "$HEAD_SHA" '
-              .state == "open" and (.draft | not) and .base.ref == "main" and
-              .head.sha == $sha and .changed_files == 1 and
-              ([.body | split("\n")[] | select(startswith("Self-checked:")) | rtrimstr("\r")] == ["Self-checked: " + $sha])
-            ' >/dev/null
-            if gh api -X PUT "$endpoint/merge" -f sha="$HEAD_SHA" -f merge_method=squash \
-              -f commit_title="Publish $TOPIC (#$PR) $HEAD_SHA" | jq -e '.merged == true'; then
-              exit 0
-            fi
-          done
-          exit 1
-      # A push by GITHUB_TOKEN won't start another push workflow.
-      - name: Start the Pages build on main
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=motion-kit-publish
+    uses: ./.github/workflows/review.yml
+    with:
+      number: ${{ matrix.delivery.number }}
+      sha: ${{ matrix.delivery.sha }}
+      topic: ${{ matrix.delivery.id }}

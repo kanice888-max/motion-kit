@@ -1,0 +1,58 @@
+name: Motion Kit peer review
+on:
+  workflow_call:
+    inputs:
+      number:
+        required: true
+        type: number
+      sha:
+        required: true
+        type: string
+      topic:
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: peer-review-${{ inputs.number }}
+  cancel-in-progress: false
+env:
+  PR: ${{ inputs.number }}
+  HEAD_SHA: ${{ inputs.sha }}
+  TOPIC: ${{ inputs.topic }}
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      mode: ${{ steps.wait.outputs.mode }}
+    steps:
+      # Only trusted main scripts. Never check out or run the candidate here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          sparse-checkout: scripts
+          persist-credentials: false
+      - id: wait
+        run: node scripts/review.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+  publish:
+    needs: review
+    if: needs.review.outputs.mode == 'pass' || needs.review.outputs.mode == 'timeout'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          sparse-checkout: scripts
+          persist-credentials: false
+      - run: node scripts/review.mjs --merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ needs.review.outputs.mode }}
