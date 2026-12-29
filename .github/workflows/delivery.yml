@@ -1,7 +1,8 @@
 name: Motion Kit delivery
 on:
-  # Run the default branch's validator, including for PRs opened before this workflow.
-  pull_request_target:
+  # Ordinary PR events work with the default public-repository event policy.
+  # The validator still checks out main and only reads the candidate as a blob.
+  pull_request:
     branches: [main]
     types: [opened, edited, synchronize, reopened, ready_for_review]
 permissions: {}
@@ -40,7 +41,11 @@ jobs:
 
   publish:
     needs: validate
-    if: needs.validate.outputs.ready == 'true'
+    if: >-
+      needs.validate.outputs.ready == 'true' &&
+      github.repository == 'kanice888-max/motion-kit' &&
+      github.actor == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: write
