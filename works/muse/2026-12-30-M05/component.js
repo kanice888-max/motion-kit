@@ -71,11 +71,11 @@ function mkM05(host, theme, changed, initialValue) {
       display: grid; place-items: center; font-size: 15px; font-weight: 600;
       color: var(--iris); background: var(--iris-soft);
     }
-    .who { flex: 1; min-width: 0; }
+    .who { flex: 1 1 110px; min-width: 96px; }
     .name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .email { font-size: 12.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .trigger {
-      flex: 0 1 auto; min-width: 0; max-width: 100%;
+      flex: 0 1 auto; min-width: 0; max-width: min(58%, 100%);
       display: inline-flex; align-items: center; gap: 7px;
       padding: 8px 12px 8px 14px; border: 1px solid var(--line); border-radius: 999px;
       background: transparent; color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600;
