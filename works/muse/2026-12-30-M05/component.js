@@ -14,10 +14,11 @@ function mkM05(host, theme, changed, initialValue) {
     { id: 'commenter', label: '评论者', desc: '可查看并发表评论' },
     { id: 'viewer', label: '查看者', desc: '仅可查看内容' }
   ];
-  const options = (Array.isArray(init.options) && init.options.length)
+  const supplied = Array.isArray(init.options)
     ? init.options.filter(o => o && typeof o.id === 'string' && typeof o.label === 'string')
         .map(o => ({ id: o.id, label: o.label, desc: typeof o.desc === 'string' ? o.desc : '' }))
-    : fallback;
+    : [];
+  const options = supplied.length ? supplied : fallback;
   const wanted = typeof initialValue === 'string' ? initialValue : (init.role || init.value);
   let value = options.some(o => o.id === wanted) ? wanted
     : (options.some(o => o.id === 'editor') ? 'editor' : options[0].id);
@@ -74,7 +75,8 @@ function mkM05(host, theme, changed, initialValue) {
     .name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .email { font-size: 12.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .trigger {
-      flex: none; display: inline-flex; align-items: center; gap: 7px;
+      flex: 0 1 auto; min-width: 0; max-width: 100%;
+      display: inline-flex; align-items: center; gap: 7px;
       padding: 8px 12px 8px 14px; border: 1px solid var(--line); border-radius: 999px;
       background: transparent; color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600;
       cursor: pointer; transition: background .2s ease, border-color .2s ease, transform .12s ease;
@@ -82,7 +84,8 @@ function mkM05(host, theme, changed, initialValue) {
     .trigger:hover { background: var(--iris-soft); border-color: transparent; }
     .trigger:active { transform: scale(.96); }
     .trigger:focus-visible { outline: 2px solid var(--iris); outline-offset: 2px; }
-    .trigger-label { display: inline-block; white-space: nowrap; }
+    .trigger-label { display: inline-block; min-width: 0; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; }
     .chev { width: 14px; height: 14px; flex: none; color: var(--muted);
       transition: transform .32s cubic-bezier(.3,.9,.3,1), color .2s ease; }
     .chev path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
