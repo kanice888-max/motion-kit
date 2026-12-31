@@ -33,8 +33,8 @@ function mkM20(host, theme, changed, initialValue) {
       if (!id || seen.has(id)) id = 'p' + out.length;
       if (seen.has(id)) continue;
       seen.add(id);
-      const rawStatus = text(item.status, 12);
-      const status = STATUS[rawStatus]
+      const rawStatus = text(item.status, 32);
+      const status = Object.prototype.hasOwnProperty.call(STATUS, rawStatus)
         ? { key: rawStatus, label: STATUS[rawStatus].label, tone: STATUS[rawStatus].tone }
         : rawStatus
           ? { key: 'custom', label: rawStatus, tone: 'iris' }
@@ -118,9 +118,10 @@ function mkM20(host, theme, changed, initialValue) {
     .count b{color:var(--ink);font-weight:600}
     .readout{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);min-height:42px}
     .who{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1}
-    .who strong{flex:1 1 auto;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .who strong{flex:1 1 auto;min-width:64px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
     .who span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;max-width:26%}
-    .status{display:flex;align-items:center;gap:6px;flex:none;font-size:12.5px;color:var(--muted);white-space:nowrap}
+    .status{display:flex;align-items:center;gap:6px;flex:none;max-width:104px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+    .status span{overflow:hidden;text-overflow:ellipsis}
     .swap{animation:swap .34s cubic-bezier(.22,1,.36,1)}
     @keyframes swap{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
     .panel{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;
@@ -136,13 +137,24 @@ function mkM20(host, theme, changed, initialValue) {
     .mini{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:600}
     .row-name{flex:1 1 auto;font-size:13.5px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
     .row-role{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;max-width:24%}
-    .row-status{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none;font-size:12px;color:var(--muted);white-space:nowrap}
+    .row-status{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none;max-width:96px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .empty{margin:2px 0;font-size:13.5px;color:var(--muted)}
     @container (max-width:335px){
       .wrap{padding:13px}
       .av{width:34px;height:34px;margin-left:-10px;font-size:13px}
       .more{height:34px;min-width:46px;margin-left:-10px}
       .count{display:none}
+    }
+    @container (max-width:265px){
+      .wrap{padding:10px}
+      .av{width:30px;height:30px;margin-left:-14px;font-size:12px}
+      .stack:hover .av,.stack:focus-within .av,.stack.spread .av{margin-left:1px}
+      .stack:hover .av:first-child,.stack:focus-within .av:first-child,.stack.spread .av:first-child{margin-left:0}
+      .more{height:30px;min-width:40px;margin-left:-14px;padding:0 7px;font-size:12px}
+      .stack:hover .more,.stack:focus-within .more,.stack.spread .more{margin-left:3px}
+      .who span,.row-role{display:none}
+      .status{max-width:76px}
+      .row-status{max-width:72px}
     }
     @media (prefers-reduced-motion:reduce){
       .av,.more,.panel,.row{transition:none}
@@ -248,7 +260,17 @@ function mkM20(host, theme, changed, initialValue) {
   renderReadout(false);
 
   return {
-    get value() { return { selectedId: selectedId || null, expanded }; },
+    get value() {
+      return {
+        people: people.map((p) => {
+          const o = { id: p.id, name: p.name, role: p.role, status: p.status.key === 'custom' ? p.status.label : p.status.key };
+          if (p.color) o.color = p.color;
+          return o;
+        }),
+        selectedId: selectedId || null,
+        expanded
+      };
+    },
     setTheme(next) { host.dataset.theme = next === 'dark' ? 'dark' : 'light'; }
   };
 }
