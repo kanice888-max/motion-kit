@@ -79,10 +79,12 @@ kbd { font-family: inherit; font-size: 13px; line-height: 21px; text-align: cent
 #theme svg { width: 20px; height: 20px; }
 #gallery {
   display: grid;
+  align-items: start;
   /* Reserve free tracks so a short list never stretches across a wide screen. */
   grid-template-columns: repeat(auto-fill, minmax(clamp(250px, 20vw, 300px), 1fr));
   gap: clamp(14px, 1.3vw, 20px);
 }
+#gallery.masonry { grid-auto-rows: 1px; row-gap: 0; }
 #gallery article {
   min-width: 0; border-radius: 17px; border: 1px solid var(--line); transition: border-color .2s;
 }
@@ -98,9 +100,14 @@ kbd { font-family: inherit; font-size: 13px; line-height: 21px; text-align: cent
   border-radius: 16px 16px 0 0; padding: 14px clamp(12px, 1.5vw, 24px);
   min-height: clamp(148px, 13vw, 192px);
 }
-#gallery .part { min-height: 50px; padding-inline: 15px; gap: 9px; border-radius: 0 0 16px 16px; }
+#gallery .part {
+  height: 50px; min-height: 0; padding-inline: 15px; gap: 9px; border-radius: 0 0 16px 16px;
+}
+#gallery .part :is(strong, small) {
+  min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 #gallery .part strong { font-size: 14px; }
-#gallery .part small { font-size: 12px; }
+#gallery .part small { font-size: 12px; flex-shrink: 3; }
 #gallery .part svg { width: 16px; height: 16px; }
 .widget { width: min(100%, 360px); min-width: 0; }
 [data-theme=dark] .widget .sound-selector { box-shadow: 0 0 0 1px #ffffff12; }
@@ -170,7 +177,7 @@ code { font: inherit; }
   nav a svg { width: 16px; }
   h1 { font-size: 21px; }
   .search { width: 195px; }
-  #gallery .part { gap: 6px; padding-inline: 12px; min-height: 45px; }
+  #gallery .part { gap: 6px; padding-inline: 12px; }
   #gallery .part strong { font-size: 13px; }
   #gallery .part small { font-size: 11px; }
   .stage { min-height: 190px; padding-inline: 12px; }

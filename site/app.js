@@ -24,7 +24,22 @@ function makeLink(entry, caption) {
   link.innerHTML = `<strong></strong><small></small>${icons('arrow')}`;
   link.querySelector('strong').textContent = entry.name;
   link.querySelector('small').textContent = caption;
+  if (caption) link.title = entry.name + ' · ' + caption;
   return link;
+}
+
+function enableMasonry() {
+  if (!('ResizeObserver' in window)) return;
+  // Keep DOM and tab order intact. Each 1px grid span includes the gap below the card.
+  const observer = new ResizeObserver(entries => {
+    const gap = parseFloat(getComputedStyle(gallery).columnGap);
+    for (const { target, borderBoxSize } of entries) {
+      const height = borderBoxSize?.[0]?.blockSize ?? target.offsetHeight;
+      if (height) target.style.gridRowEnd = 'span ' + Math.ceil(height + gap);
+    }
+    gallery.classList.add('masonry');
+  });
+  for (const { tile } of cards.values()) observer.observe(tile, { box: 'border-box' });
 }
 
 function mountCatalog() {
@@ -279,6 +294,7 @@ $('#copy-code').onclick = async () => {
 mountCatalog();
 setTheme(page.dataset.theme);
 render();
+enableMasonry();
 window.addEventListener('hashchange', () => {
   render();
   $('#title').focus({ preventScroll: true });
