@@ -1,7 +1,7 @@
 function mkM17(host, theme, changed, initialValue) {
   // @name 逐张查看商品细节
   // @keyboard Tab 聚焦画廊，左右键逐张切换，Home/End 跳首尾，也可拖动或点圆点
-  // initialValue 可为序号数字，或 { index, title, slides: [{ label, note }] }
+  // initialValue 可为序号数字，或 { index, title, slides: [{ label, note, image }] }；image 仅接受宿主传入的 data:image/ 或 blob: 地址，缺省用内置线稿
   // value 为当前序号数字，可直接作为初值恢复
   const init = (initialValue && typeof initialValue === 'object') ? initialValue : {};
   const fallback = [
@@ -12,9 +12,10 @@ function mkM17(host, theme, changed, initialValue) {
   ];
   const supplied = Array.isArray(init.slides)
     ? init.slides.filter(s => s && typeof s.label === 'string' && s.label.trim())
-        .map(s => ({ label: s.label, note: typeof s.note === 'string' ? s.note : '' }))
+        .map(s => ({ label: s.label, note: typeof s.note === 'string' ? s.note : '',
+          image: (typeof s.image === 'string' && /^(data:image\/|blob:)/.test(s.image)) ? s.image : '' }))
     : [];
-  const slides = supplied.length ? supplied.slice(0, 8) : fallback;
+  const slides = supplied.length ? supplied.slice(0, 8) : fallback.map(s => ({ ...s, image: '' }));
   const title = (typeof init.title === 'string' && init.title.trim()) ? init.title : '雾面台灯';
   const clampIdx = n => Math.max(0, Math.min(slides.length - 1, n));
   let value = clampIdx(Math.round(
@@ -75,6 +76,7 @@ function mkM17(host, theme, changed, initialValue) {
     .slide { flex: 0 0 100%; position: relative; overflow: hidden; }
     .scene { position: absolute; inset: 0; will-change: transform, opacity; }
     .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
     .scene svg * { fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
     .tone-iris .scene { background: linear-gradient(150deg, rgba(80,95,230,.16), rgba(80,95,230,.03) 62%); }
     .tone-apricot .scene { background: linear-gradient(150deg, rgba(233,89,28,.15), rgba(233,89,28,.02) 62%); }
@@ -129,7 +131,7 @@ function mkM17(host, theme, changed, initialValue) {
       <div class="track">${slides.map((s, i) => `
         <div class="slide tone-${tones[i % tones.length]}" role="group"
           aria-roledescription="幻灯片" aria-label="第 ${i + 1} 张：${esc(s.label)}">
-          <div class="scene"><svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle class="halo" cx="100" cy="70" r="46"/><g transform="translate(100 66) scale(.82) translate(-100 -82)">${motifs[i % motifs.length]}</g></svg></div>
+          <div class="scene">${s.image ? `<img src="${esc(s.image)}" alt="${esc(s.label)}" draggable="false">` : `<svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><circle class="halo" cx="100" cy="70" r="46"/><g transform="translate(100 66) scale(.82) translate(-100 -82)">${motifs[i % motifs.length]}</g></svg>`}</div>
           <div class="chip"><b>${esc(s.label)}</b>${s.note ? `<span>${esc(s.note)}</span>` : ''}</div>
         </div>`).join('')}
       </div>
@@ -157,6 +159,14 @@ function mkM17(host, theme, changed, initialValue) {
   const slideEls = [...root.querySelectorAll('.slide')];
   const sceneEls = slideEls.map(el => el.querySelector('.scene'));
   const chipEls = slideEls.map(el => el.querySelector('.chip'));
+  sceneEls.forEach((el, i) => {
+    const img = el.querySelector('img');
+    if (img) img.addEventListener('error', () => {
+      el.innerHTML = '<svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+        '<circle class="halo" cx="100" cy="70" r="46"/><g transform="translate(100 66) scale(.82) translate(-100 -82)">' +
+        motifs[i % motifs.length] + '</g></svg>';
+    });
+  });
 
   function render() {
     track.style.transform = 'translateX(' + (-pos * 100) + '%)';
@@ -268,19 +278,32 @@ function mkM17(host, theme, changed, initialValue) {
   function endDrag(e) {
     if (!drag || e.pointerId !== drag.id) return;
     const w = view.clientWidth || 1;
-    const s = drag.samples;
-    const first = s[0], last = s[s.length - 1];
-    const dt = Math.max((last.t - first.t) / 1000, 0.016);
-    const pxVel = (last.x - first.x) / dt;            // px per second
-    const slideVel = -pxVel / w;
+    const now = performance.now();
+    // only motion from the last 100ms counts; a held-still drag has no flick
+    const recent = drag.samples.filter(p => now - p.t <= 100);
+    let slideVel = 0;
+    if (recent.length >= 2) {
+      const first = recent[0], last = recent[recent.length - 1];
+      const dt = Math.max((last.t - first.t) / 1000, 0.016);
+      slideVel = -((last.x - first.x) / dt) / w;
+    }
     drag = null;
     view.classList.remove('dragging');
     // project a short way with the flick, then snap to the nearest slide
     const projected = pos + slideVel * 0.14;
     springTo(clampIdx(Math.round(projected)), slideVel);
   }
+  function cancelDrag(e) {
+    // system interruption (touch cancel, capture lost): restore the
+    // committed slide, never select a new one or fire changed
+    if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+    drag = null;
+    view.classList.remove('dragging');
+    springTo(value, 0);
+  }
   view.addEventListener('pointerup', endDrag);
-  view.addEventListener('pointercancel', endDrag);
+  view.addEventListener('pointercancel', cancelDrag);
+  view.addEventListener('lostpointercapture', cancelDrag);
 
   announce();
   render();
