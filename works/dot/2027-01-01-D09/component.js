@@ -2,7 +2,7 @@ function mkD09(host, theme, changed, initialValue) {
   // @name 页码接力
   // @keyboard Tab 浏览按钮，Enter 或空格翻页；方向键、Home、End 在页码组中定位；点击省略号可输入页码，Esc 关闭。
   const model=initialValue&&typeof initialValue==='object'?initialValue:{};
-  const integer=(n,d,min,max)=>Number.isFinite(+n)?Math.min(max,Math.max(min,Math.trunc(+n))):d;
+  const integer=(n,d,min,max)=>{const candidate=typeof n==='number'||typeof n==='string'&&n.trim()!==''?Number(n):NaN;return Math.min(max,Math.max(min,Number.isFinite(candidate)?Math.trunc(candidate):d));};
   const total=integer(model.totalPages,24,1,999999);
   let page=integer(model.page,7,1,total);
   const shell=document.createElement('div'), shadow=shell.attachShadow({mode:'open'});
