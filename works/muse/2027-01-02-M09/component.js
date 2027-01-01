@@ -85,6 +85,7 @@ function mkM09(host, theme, changed, initialValue) {
       .wrap.narrow .crumb:not(.cur) .dot, .wrap.narrow .inv .cell:not(.cur) .dot { display: none; }
       .wrap.narrow .crumb.cur .tx { max-width: 6.5em; }
       .more { color: var(--muted); letter-spacing: 1px; padding: 0 8px; }
+      .more.collapse { letter-spacing: 0; font-size: 12px; color: var(--iris); }
       .inv { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
       .inv .cell {
         position: absolute; display: flex; align-items: center; gap: 5px; height: 32px; padding: 0 8px;
@@ -94,17 +95,20 @@ function mkM09(host, theme, changed, initialValue) {
       .inv .cell.cur { font-weight: 600; }
       .inv .dot { background: var(--iris); box-shadow: 0 0 0 3px color-mix(in srgb, var(--iris) 30%, transparent); }
       .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; min-height: 28px; }
-      .readout { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .readout { flex: none; font-size: 12px; color: var(--muted); white-space: nowrap; }
+      .slot { min-width: 0; display: flex; justify-content: flex-end; }
       .readout b { color: var(--fg); font-weight: 600; }
       .forward {
         flex: none; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 12px;
+        max-width: min(240px, 100%); min-width: 0; white-space: nowrap;
         border-radius: 999px; background: var(--chip); border: 1px solid var(--chip-line);
         font-size: 12.5px; font-weight: 550; color: var(--fg);
         transition: border-color .18s ease, transform .18s ease;
       }
       .forward:hover { border-color: var(--iris); }
       .forward:active { transform: scale(.97); }
-      .forward .arr { color: var(--iris); font-weight: 700; }
+      .forward .arr { flex: none; color: var(--iris); font-weight: 700; }
+      .forward span:first-child { overflow: hidden; text-overflow: ellipsis; }
       .forward.enter { animation: fwd-in .32s cubic-bezier(.2,.9,.25,1.15); }
       @keyframes fwd-in { from { opacity: 0; transform: translateX(-8px) scale(.94); } to { opacity: 1; transform: none; } }
       .hint { flex: none; font-size: 12px; color: var(--muted); }
@@ -138,8 +142,9 @@ function mkM09(host, theme, changed, initialValue) {
   const visiblePlan = (upTo) => {
     const all = [];
     for (let i = 0; i <= upTo; i++) all.push(i);
-    if (narrow && !expanded && all.length > 4) {
-      return { shown: [0, 'more', upTo - 1, upTo], hidden: all.slice(1, upTo - 1) };
+    if (narrow && all.length > 4) {
+      if (!expanded) return { shown: [0, 'more', upTo - 1, upTo], hidden: all.slice(1, upTo - 1) };
+      return { shown: [0, 'more', ...all.slice(1)], hidden: [] };
     }
     return { shown: all, hidden: [] };
   };
@@ -187,11 +192,14 @@ function mkM09(host, theme, changed, initialValue) {
   const render = (upTo = index) => {
     const focusI = root.activeElement && root.activeElement.dataset ? root.activeElement.dataset.i : undefined;
     const focusMore = root.activeElement && root.activeElement.classList && root.activeElement.classList.contains('more');
+    const focusForward = root.activeElement && root.activeElement.classList && root.activeElement.classList.contains('forward');
     const plan = visiblePlan(upTo);
     list.innerHTML = plan.shown.map((entry, pos) => {
       const sep = pos > 0 ? chevron : '';
       if (entry === 'more') {
-        return `<li data-more="1">${sep}<button type="button" class="more" aria-expanded="false" aria-label="展开中间 ${plan.hidden.length} 层" title="展开中间层级">…</button></li>`;
+        return expanded
+          ? `<li data-more="1">${sep}<button type="button" class="more collapse" aria-expanded="true" aria-label="收起中间层级" title="收起中间层级">收起</button></li>`
+          : `<li data-more="1">${sep}<button type="button" class="more" aria-expanded="false" aria-label="展开中间 ${plan.hidden.length} 层" title="展开中间层级">…</button></li>`;
       }
       const cur = entry === index;
       return `<li data-i="${entry}"${cur ? ' class="cur-li"' : ''}>${sep}<button type="button" class="crumb${cur ? ' cur' : ''}" data-i="${entry}"${cur ? ' aria-current="page"' : ''} title="${items[entry].label.replace(/"/g, '&quot;')}"><i class="dot"></i><span class="tx"></span></button></li>`;
@@ -211,6 +219,11 @@ function mkM09(host, theme, changed, initialValue) {
     prevForward = hasForward;
     if (focusI !== undefined && focusI !== null && crumbBtn(Number(focusI))) crumbBtn(Number(focusI)).focus({ preventScroll: true });
     else if (focusMore || (focusI !== undefined && focusI !== null)) { const m = list.querySelector('.more'); if (m) m.focus({ preventScroll: true }); }
+    if (focusForward) {
+      const f = slot.querySelector('.forward');
+      if (f) f.focus({ preventScroll: true });
+      else if (crumbBtn(index)) crumbBtn(index).focus({ preventScroll: true });
+    }
     requestAnimationFrame(syncInv);
   };
 
@@ -335,7 +348,7 @@ function mkM09(host, theme, changed, initialValue) {
           entering.forEach((li) => { li.style.maxWidth = ''; li.style.opacity = ''; li.style.overflow = ''; });
           render(index);
           requestAnimationFrame(snapHl);
-          const btn = crumbBtn(1);
+          const btn = list.querySelector('.more');
           if (btn && hadFocus) btn.focus({ preventScroll: true });
         });
       });
