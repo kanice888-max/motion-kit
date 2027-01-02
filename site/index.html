@@ -12,7 +12,7 @@
     } catch {}
     document.documentElement.dataset.theme ||= matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   </script>
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
   <script defer src="components/volume-slider.js"></script>
   <script defer src="components/sound-selector.js"></script>
   <script defer src="catalog.js"></script>
@@ -65,11 +65,18 @@
             <label><input type="radio" name="grouping" value="category"><svg aria-hidden="true"><use href="#grid"/></svg>按分类</label>
           </div>
         </div>
-        <label class="search">
-          <svg aria-hidden="true"><use href="#search"/></svg>
-          <input id="query" type="search" aria-label="搜索组件或用途" placeholder="搜索组件或用途" autocomplete="off" maxlength="80">
-          <kbd>/</kbd>
-        </label>
+        <div class="header-tools">
+          <label class="search">
+            <svg aria-hidden="true"><use href="#search"/></svg>
+            <input id="query" type="search" aria-label="搜索组件或用途" placeholder="搜索组件或用途" autocomplete="off" maxlength="80">
+            <kbd>/</kbd>
+          </label>
+          <div class="project-links" role="group" aria-label="项目链接">
+            <a href="https://github.com/kanice888-max/motion-kit" target="_blank" rel="noopener noreferrer" aria-label="GitHub · Motion Kit 源码（新标签页）">GitHub<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a href="https://kanice888-max.github.io/motion-radar/" target="_blank" rel="noopener noreferrer" aria-label="Motion Radar（新标签页）">Radar<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a href="https://kanice888-max.github.io/motion-daily/" target="_blank" rel="noopener noreferrer" aria-label="Motion Daily（新标签页）">Daily<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+        </div>
         <button class="icon-button" id="theme" aria-label="切换主题"><svg aria-hidden="true"><use href="#moon"/></svg></button>
       </header>
       <a class="back" id="return" hidden><svg aria-hidden="true"><use href="#back"/></svg><span></span></a>
