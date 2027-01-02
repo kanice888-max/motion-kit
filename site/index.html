@@ -12,12 +12,12 @@
     } catch {}
     document.documentElement.dataset.theme ||= matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   </script>
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
   <script defer src="components/volume-slider.js"></script>
   <script defer src="components/sound-selector.js"></script>
   <script defer src="catalog.js"></script>
   <script defer src="covers.js?v=1"></script>
-  <script defer src="app.js?v=5"></script>
+  <script defer src="app.js?v=6"></script>
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -50,7 +50,7 @@
       </div>
       <nav id="navigation" aria-label="组件库导航">
         <a href="#/" data-route="/"><svg aria-hidden="true"><use href="#grid"/></svg>全部组件<span id="total" class="qty"></span></a>
-        <a href="#/examples/ambient" data-route="/examples/ambient"><svg aria-hidden="true"><use href="#layers"/></svg>组合示例</a>
+        <a href="#/examples" data-route="/examples"><svg aria-hidden="true"><use href="#layers"/></svg>组合示例<span id="example-count" class="qty"></span></a>
         <h2>组件分类</h2>
         <div id="categories"></div>
       </nav>
@@ -72,22 +72,35 @@
         <button id="clear">清空搜索</button>
       </div>
       <section id="example" hidden aria-label="组合示例">
-        <div id="scenes" role="group" aria-label="选择示例" hidden>
-          <a href="#/examples/covers">封面导出</a>
-          <a href="#/examples/ambient">环境音面板</a>
-        </div>
-        <div class="split">
-          <div class="stage group-demo" id="combined"></div>
-          <div class="stage" id="covers" hidden></div>
+        <article id="cover-example" aria-labelledby="cover-title" tabindex="-1" hidden>
+          <div class="stage" id="covers"></div>
           <div class="related">
-            <h2>用到的组件</h2>
-            <div id="parts"></div>
-            <p class="hint" id="example-hint"></p>
-            <div class="actions" id="example-actions" hidden>
-              <button id="download-example"><svg aria-hidden="true"><use href="#download"/></svg>下载组合 HTML</button>
+            <div class="example-intro">
+              <h2 id="cover-title">封面导出</h2>
+              <p class="hint">左右滑动选择封面，点文件名修改。每张图单独保存名称，下载时只导出当前图。</p>
+            </div>
+            <div>
+              <h3>用到的组件</h3>
+              <div class="parts"></div>
+              <div class="actions">
+                <button id="download-example"><svg aria-hidden="true"><use href="#download"/></svg>下载组合 HTML</button>
+              </div>
             </div>
           </div>
-        </div>
+        </article>
+        <article id="ambient-example" aria-labelledby="ambient-title" tabindex="-1">
+          <div class="stage group-demo" id="combined"></div>
+          <div class="related">
+            <div class="example-intro">
+              <h2 id="ambient-title">环境音面板</h2>
+              <p class="hint">切换音源，拖动滑杆调节音量。仅演示交互，不播放声音或更改系统音量。</p>
+            </div>
+            <div>
+              <h3>用到的组件</h3>
+              <div class="parts"></div>
+            </div>
+          </div>
+        </article>
       </section>
       <section id="detail" hidden aria-label="组件详情">
         <div class="split">

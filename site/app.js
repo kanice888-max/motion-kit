@@ -5,9 +5,13 @@ const $$ = selector => Array.from(document.querySelectorAll(selector));
 const page = document.documentElement;
 const query = $('#query');
 const gallery = $('#gallery');
-const ambientPath = '/examples/ambient';
-const coversPath = '/examples/covers';
+const examplesPath = '/examples';
+const examples = $('#example');
 const coverParts = ['m17', 'd06'];
+const demos = [
+  { path: '/examples/covers', tile: $('#cover-example'), parts: coverParts },
+  { path: '/examples/ambient', tile: $('#ambient-example'), parts: ambient }
+].filter(demo => demo.parts.every(id => library.some(entry => entry.id === id)));
 const cards = new Map();
 let covers;
 const monthHeadings = [];
@@ -18,7 +22,6 @@ let active = null;
 let mode = 'usage';
 let lastList = '/';
 let fromExample = '';
-let view = '/';
 let noticeTimer;
 
 function makeLink(entry, caption) {
@@ -32,18 +35,18 @@ function makeLink(entry, caption) {
   return link;
 }
 
-function enableMasonry() {
+function enableMasonry(grid) {
   if (!('ResizeObserver' in window)) return;
   // Keep DOM and tab order intact. Each 1px grid span includes the gap below the card.
   const observer = new ResizeObserver(entries => {
-    const gap = parseFloat(getComputedStyle(gallery).columnGap);
+    const gap = parseFloat(getComputedStyle(grid).columnGap);
     for (const { target, borderBoxSize } of entries) {
       const height = borderBoxSize?.[0]?.blockSize ?? target.offsetHeight;
       if (height) target.style.gridRowEnd = 'span ' + Math.ceil(height + gap);
     }
-    gallery.classList.add('masonry');
+    grid.classList.add('masonry');
   });
-  for (const item of gallery.children) observer.observe(item, { box: 'border-box' });
+  for (const item of grid.children) observer.observe(item, { box: 'border-box' });
 }
 
 function mountMonth(label, entries) {
@@ -75,7 +78,7 @@ function mountMonth(label, entries) {
 
     const control = entry.widget.mount(host, page.dataset.theme, () => {
       if (active === entry) renderCode();
-      if (view === ambientPath) updateParts();
+      if (!examples.hidden && ambient.includes(entry.id)) updateParts();
     });
     cards.set(entry.id, { entry, tile, stage, host, control, toggle });
   }
@@ -94,50 +97,35 @@ function mountCatalog() {
   }
 
   for (const [label, entries] of catalogMonths()) mountMonth(label, entries);
-  const available = coverParts.every(key => cards.has(key));
-  if (available) {
-    $('#scenes').hidden = false;
-    $('nav a[data-route="/examples/ambient"]').href = '#' + coversPath;
-  }
-  for (const key of available ? [...ambient, ...coverParts] : ambient) {
-    const card = cards.get(key);
-    card.part = makeLink(card.entry, '');
+  $('#example-count').textContent = demos.length;
+  for (const { tile, parts } of demos) {
+    tile.hidden = false;
+    for (const key of parts) {
+      const card = cards.get(key);
+      card.part = makeLink(card.entry, '');
+      tile.querySelector('.parts').append(card.part);
+    }
   }
 }
 
 function exampleFor(id) {
-  if (ambient.includes(id)) return ambientPath;
-  return coverParts.includes(id) && !$('#scenes').hidden ? coversPath : '';
+  return demos.find(demo => demo.parts.includes(id))?.path || '';
 }
 
-function showExample(path) {
-  const exporting = path === coversPath;
-  $('#combined').hidden = exporting;
-  $('#covers').hidden = !exporting;
-  $('#example-actions').hidden = !exporting;
-  for (const link of $$('#scenes a')) {
-    if (link.hash === '#' + path) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  }
-  const ids = exporting ? coverParts : ambient;
-  $('#parts').replaceChildren(...ids.map(key => cards.get(key).part));
-  if (exporting) {
+function showExamples() {
+  if (!$('#cover-example').hidden && !covers) {
     // Separate demo instances keep the original product gallery and project name intact.
-    covers ??= mountCovers($('#covers'), page.dataset.theme, ...ids.map(id => cards.get(id).entry.widget.mount), updateParts);
-    $('#example-hint').textContent = '左右滑动选封面，点击文件名修改。每张图单独记住名称，下载时只导出当前图。';
-  } else {
-    for (const key of ambient) $('#combined').append(cards.get(key).host);
-    $('#example-hint').textContent = '仅演示交互，不播放声音或更改系统音量。';
+    covers = mountCovers($('#covers'), page.dataset.theme, ...coverParts.map(id => cards.get(id).entry.widget.mount), updateParts);
   }
+  for (const key of ambient) $('#combined').append(cards.get(key).host);
   updateParts();
 }
 
 function updateParts() {
-  if (view === coversPath && covers) {
+  if (covers) {
     const { index, names } = covers.value;
     cards.get('m17').part.querySelector('small').textContent = '第 ' + (index + 1) + ' 张';
     cards.get('d06').part.querySelector('small').textContent = names[index];
-    return;
   }
   for (const key of ambient) {
     const card = cards.get(key);
@@ -210,7 +198,8 @@ function render(typing = false) {
   const path = route.split('?')[0];
   const group = listGroup(route);
   const detail = library.find(entry => path === '/components/' + entry.id);
-  const scene = path === ambientPath || (path === coversPath && !$('#scenes').hidden);
+  const targetDemo = demos.find(demo => demo.path === path);
+  const scene = path === examplesPath || !!targetDemo;
   const listing = !scene && !detail;
   if (!typing) menu(false);
   if (listing) {
@@ -218,19 +207,18 @@ function render(typing = false) {
     fromExample = '';
   } else if (detail) {
     const origin = exampleFor(detail.id);
-    fromExample = origin && (history.state?.fromExample === origin || view === origin) ? origin : '';
+    fromExample = !examples.hidden || history.state?.fromExample === origin ? origin : '';
     mode = 'usage';
   }
   if (!listing) {
     if (history.state?.list) lastList = history.state.list;
     history.replaceState({ list: lastList, fromExample }, '');
   }
-  view = path;
   active = detail || null;
   if (!typing) query.value = listing ? searchTerm(lastList) : '';
   const term = normalized(query.value);
 
-  const currentNav = scene || (detail && fromExample) ? ambientPath :
+  const currentNav = scene || (detail && fromExample) ? examplesPath :
     searchTerm(lastList) ? '/' : lastList.split('?')[0];
   for (const link of $$('nav a')) {
     if (link.dataset.route === currentNav) link.setAttribute('aria-current', 'page');
@@ -238,7 +226,7 @@ function render(typing = false) {
   }
 
   gallery.hidden = !listing;
-  $('#example').hidden = !scene;
+  examples.hidden = !scene;
   $('#detail').hidden = !detail;
   $('#return').hidden = listing;
   $('#empty').hidden = true;
@@ -247,9 +235,10 @@ function render(typing = false) {
   let count = 0;
   // Move the mounted controls instead of reconstructing or synchronizing replicas.
   for (const { entry, stage, tile, host, toggle } of cards.values()) {
-    const destination = detail === entry ? $('#solo') :
-      path === ambientPath && ambient.includes(entry.id) ? $('#combined') : stage;
-    if (host.parentElement !== destination) destination.append(host);
+    if (!scene || !ambient.includes(entry.id)) {
+      const destination = detail === entry ? $('#solo') : stage;
+      if (host.parentElement !== destination) destination.append(host);
+    }
     const tokens = [entry.name, entry.family, entry.id, entry.keywords, entry.description,
       libraryGroups.find(g => g.id === entry.group).name];
     const match = term ? tokens.some(text => normalized(text).includes(term)) : !group || group.id === entry.group;
@@ -268,7 +257,7 @@ function render(typing = false) {
     $('#return span').textContent = '返回' + (toExample ? '组合示例' : listName);
     if (scene) {
       title = '组合示例';
-      showExample(path);
+      showExamples();
     } else {
       title = detail.name;
       $('#family').textContent = detail.family;
@@ -281,7 +270,18 @@ function render(typing = false) {
   }
   $('#title').textContent = title;
   document.title = title + ' · Motion Kit';
-  if (!typing) window.scrollTo(0, 0);
+  if (!typing) {
+    window.scrollTo(0, 0);
+    if (targetDemo) {
+      // Wait for ResizeObserver to size the rows when opening a previously hidden grid.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (location.hash === '#' + path && targetDemo.tile.offsetTop > examples.offsetTop + 1) {
+          targetDemo.tile.scrollIntoView({ block: 'start' });
+        }
+      }));
+    }
+  }
+  return targetDemo?.tile || $('#title');
 }
 
 function exportedPage() {
@@ -364,8 +364,8 @@ $('#copy-code').onclick = async () => {
 mountCatalog();
 setTheme(page.dataset.theme);
 render();
-enableMasonry();
+enableMasonry(gallery);
+enableMasonry(examples);
 window.addEventListener('hashchange', () => {
-  render();
-  $('#title').focus({ preventScroll: true });
+  render().focus({ preventScroll: true });
 });
