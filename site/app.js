@@ -14,7 +14,12 @@ const demos = [
 ].filter(demo => demo.parts.every(id => library.some(entry => entry.id === id)));
 const cards = new Map();
 let covers;
-const monthHeadings = [];
+const grouping = $('#grouping');
+const sections = { time: [], category: [] };
+let arrangement = 'time';
+try {
+  if (localStorage.getItem('motion-kit-grouping') === 'category') arrangement = 'category';
+} catch {}
 const icons = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const narrow = matchMedia('(max-width: 600px)');
@@ -49,8 +54,9 @@ function enableMasonry(grid) {
   for (const item of grid.children) observer.observe(item, { box: 'border-box' });
 }
 
-function mountMonth(label, entries) {
+function mountSection(label, entries) {
   const heading = document.createElement('h2');
+  heading.hidden = true;
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.setAttribute('aria-expanded', 'true');
@@ -63,32 +69,62 @@ function mountMonth(label, entries) {
   };
   heading.append(toggle);
   gallery.append(heading);
-  monthHeadings.push(heading);
-  for (const entry of entries) {
-    const tile = document.createElement('article');
-    tile.id = 'card-' + entry.id;
-    tile.setAttribute('aria-label', entry.name);
-    const stage = document.createElement('div');
-    stage.className = 'stage';
-    const host = document.createElement('div');
-    host.className = 'widget';
-    stage.append(host);
-    tile.append(stage, makeLink(entry, entry.family));
-    gallery.append(tile);
-
-    const control = entry.widget.mount(host, page.dataset.theme, () => {
-      if (active === entry) renderCode();
-      if (!examples.hidden && ambient.includes(entry.id)) updateParts();
-    });
-    cards.set(entry.id, { entry, tile, stage, host, control, toggle });
-  }
+  return { heading, toggle, entries };
 }
+
+function mountCard(entry) {
+  const tile = document.createElement('article');
+  tile.id = 'card-' + entry.id;
+  tile.setAttribute('aria-label', entry.name);
+  const stage = document.createElement('div');
+  stage.className = 'stage';
+  const host = document.createElement('div');
+  host.className = 'widget';
+  stage.append(host);
+  tile.append(stage, makeLink(entry, entry.family));
+  gallery.append(tile);
+
+  const control = entry.widget.mount(host, page.dataset.theme, () => {
+    if (active === entry) renderCode();
+    if (!examples.hidden && ambient.includes(entry.id)) updateParts();
+  });
+  cards.set(entry.id, { entry, tile, stage, host, control });
+}
+
+function arrangeCatalog(value) {
+  for (const { heading } of sections[arrangement]) heading.hidden = true;
+  arrangement = value;
+  grouping.querySelector('input[value="' + value + '"]').checked = true;
+  // Keep both sets of headings observed and move the same interactive cards in reading order.
+  const ordered = [];
+  for (const { heading, toggle, entries } of sections[value]) {
+    ordered.push(heading);
+    for (const entry of entries) {
+      const card = cards.get(entry.id);
+      card.toggle = toggle;
+      ordered.push(card.tile);
+    }
+  }
+  gallery.prepend(...ordered);
+}
+
+grouping.onchange = event => {
+  arrangeCatalog(event.target.value);
+  try { localStorage.setItem('motion-kit-grouping', arrangement); } catch {}
+  render();
+};
 
 function mountCatalog() {
   $('#total').textContent = library.length;
+  const months = catalogMonths();
+  const latest = [...months.values()].flat();
+  for (const entry of latest) mountCard(entry);
+  for (const [label, entries] of months) sections.time.push(mountSection(label, entries));
   for (const group of libraryGroups) {
-    const count = library.filter(entry => entry.group === group.id).length;
+    const entries = latest.filter(entry => entry.group === group.id);
+    const count = entries.length;
     if (!count) continue;
+    sections.category.push(mountSection(group.name, entries));
     const link = document.createElement('a');
     link.dataset.route = '/category/' + group.id;
     link.href = '#' + link.dataset.route;
@@ -96,7 +132,7 @@ function mountCatalog() {
     $('#categories').append(link);
   }
 
-  for (const [label, entries] of catalogMonths()) mountMonth(label, entries);
+  arrangeCatalog(arrangement);
   $('#example-count').textContent = demos.length;
   for (const { tile, parts } of demos) {
     tile.hidden = false;
@@ -230,8 +266,9 @@ function render(typing = false) {
   $('#detail').hidden = !detail;
   $('#return').hidden = listing;
   $('#empty').hidden = true;
-  const byMonth = listing && !group && !term;
-  for (const heading of monthHeadings) heading.hidden = !byMonth;
+  const grouped = listing && !group && !term;
+  grouping.hidden = !grouped;
+  for (const { heading } of sections[arrangement]) heading.hidden = !grouped;
   let count = 0;
   // Move the mounted controls instead of reconstructing or synchronizing replicas.
   for (const { entry, stage, tile, host, toggle } of cards.values()) {
@@ -242,7 +279,7 @@ function render(typing = false) {
     const tokens = [entry.name, entry.family, entry.id, entry.keywords, entry.description,
       libraryGroups.find(g => g.id === entry.group).name];
     const match = term ? tokens.some(text => normalized(text).includes(term)) : !group || group.id === entry.group;
-    tile.hidden = !match || (byMonth && toggle.getAttribute('aria-expanded') === 'false');
+    tile.hidden = !match || (grouped && toggle.getAttribute('aria-expanded') === 'false');
     if (match) count++;
   }
 

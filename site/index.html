@@ -12,18 +12,19 @@
     } catch {}
     document.documentElement.dataset.theme ||= matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   </script>
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
   <script defer src="components/volume-slider.js"></script>
   <script defer src="components/sound-selector.js"></script>
   <script defer src="catalog.js"></script>
   <script defer src="covers.js?v=1"></script>
-  <script defer src="app.js?v=6"></script>
+  <script defer src="app.js?v=7"></script>
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="brand" viewBox="0 0 28 28"><path stroke-width="3.5" d="M4 12v5m5-10v14m5-18v22m5-16v10m5-8v5"/></symbol>
     <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/></symbol>
     <symbol id="layers" viewBox="0 0 24 24"><path d="M3 7 12 2.6 21 7 12 11.5Z M2.5 12l9.5 4.6 9.5-4.6M2.5 17l9.5 4.6 9.5-4.6"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
     <symbol id="inputs" viewBox="0 0 24 24"><path d="M3 5h4m4 0h10M3 12h11m4 0h3M3 19h6m4 0h8"/><circle cx="9" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="11" cy="19" r="2"/></symbol>
     <symbol id="choices" viewBox="0 0 24 24"><path d="m2 6 2 2 4-5m-6 14 2 2 4-5M12 6h9m-9 11h9"/></symbol>
     <symbol id="search" viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="7.6"/><path d="m16.2 16.2 5 5"/></symbol>
@@ -57,7 +58,13 @@
     </aside>
     <main>
       <header>
-        <h1 id="title" tabindex="-1">全部组件</h1>
+        <div class="page-heading">
+          <h1 id="title" tabindex="-1">全部组件</h1>
+          <div id="grouping" role="radiogroup" aria-label="组件排列方式" hidden>
+            <label><input type="radio" name="grouping" value="time" checked><svg aria-hidden="true"><use href="#clock"/></svg>按时间</label>
+            <label><input type="radio" name="grouping" value="category"><svg aria-hidden="true"><use href="#grid"/></svg>按分类</label>
+          </div>
+        </div>
         <label class="search">
           <svg aria-hidden="true"><use href="#search"/></svg>
           <input id="query" type="search" aria-label="搜索组件或用途" placeholder="搜索组件或用途" autocomplete="off" maxlength="80">
