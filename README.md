@@ -2,7 +2,13 @@
 
 面向网页与应用开发的动态 UI 组件库。让设计师、开发者和 AI 能按使用场景找到组件，试用它，理解适用边界，再把它接入自己的产品。
 
-[在线试用组件](https://kanice888-max.github.io/motion-kit/) · [环境音组合示例](https://kanice888-max.github.io/motion-kit/#/examples/ambient)
+[在线试用组件](https://kanice888-max.github.io/motion-kit/) · [封面导出](https://kanice888-max.github.io/motion-kit/#/examples/covers) · [环境音面板](https://kanice888-max.github.io/motion-kit/#/examples/ambient)
+
+## 组合示例
+
+「封面导出」用轮播选择一张矢量封面，用原位重命名修改对应的文件名。每张封面独立保存当前会话中的名称。「下载 SVG」导出当前画面，「下载组合 HTML」保存三张封面、当前选择和已确认的名称，可离线试用。线上构建直接复用已收录的 M17 和 D06。
+
+组合示例由网站维护者按实际用途挑选并实现。Dot 和 Muse 只交付单件组件。
 
 ## 本地预览
 

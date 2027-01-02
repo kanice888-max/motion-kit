@@ -138,6 +138,17 @@ kbd { font-family: inherit; font-size: 13px; line-height: 21px; text-align: cent
 .back { gap: 8px; color: var(--muted); font-size: 14px; width: fit-content; min-height: 36px; margin: -12px 0 18px; }
 /* Keep a single preview and its instructions together at the gallery's left edge. */
 #detail, #example { max-width: 1440px; }
+#scenes {
+  display: inline-flex; padding: 4px; gap: 3px; background: var(--stage); border-radius: 13px;
+  margin: 0 0 24px; font-size: 14px; font-weight: 550;
+}
+#scenes a { padding: 8px 16px; color: var(--muted); border-radius: 10px; }
+#scenes a:hover { color: var(--ink); }
+#scenes a[aria-current] { background: var(--ink); color: var(--paper); }
+#covers { padding: clamp(16px, 2.5vw, 36px); }
+#covers > div { width: min(100%, 380px); }
+#example .part strong { flex: none; }
+#example .part small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--pad); }
 .split .stage { border: 1px solid var(--line); }
 .group-demo { gap: 32px; min-height: clamp(286px, 25vw, 370px); }

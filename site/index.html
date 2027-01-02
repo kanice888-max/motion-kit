@@ -12,11 +12,12 @@
     } catch {}
     document.documentElement.dataset.theme ||= matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   </script>
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
   <script defer src="components/volume-slider.js"></script>
   <script defer src="components/sound-selector.js"></script>
   <script defer src="catalog.js"></script>
-  <script defer src="app.js?v=4"></script>
+  <script defer src="covers.js?v=1"></script>
+  <script defer src="app.js?v=5"></script>
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -70,12 +71,22 @@
         <p role="status">没有找到匹配的组件</p>
         <button id="clear">清空搜索</button>
       </div>
-      <section id="example" class="split" hidden aria-label="环境音组合示例">
-        <div class="stage group-demo" id="combined"></div>
-        <div class="related">
-          <h2>用到的组件</h2>
-          <div id="parts"></div>
-          <p class="hint">仅演示交互，不播放声音或更改系统音量。</p>
+      <section id="example" hidden aria-label="组合示例">
+        <div id="scenes" role="group" aria-label="选择示例" hidden>
+          <a href="#/examples/covers">封面导出</a>
+          <a href="#/examples/ambient">环境音面板</a>
+        </div>
+        <div class="split">
+          <div class="stage group-demo" id="combined"></div>
+          <div class="stage" id="covers" hidden></div>
+          <div class="related">
+            <h2>用到的组件</h2>
+            <div id="parts"></div>
+            <p class="hint" id="example-hint"></p>
+            <div class="actions" id="example-actions" hidden>
+              <button id="download-example"><svg aria-hidden="true"><use href="#download"/></svg>下载组合 HTML</button>
+            </div>
+          </div>
         </div>
       </section>
       <section id="detail" hidden aria-label="组件详情">
