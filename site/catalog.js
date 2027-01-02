@@ -11,11 +11,13 @@ const libraryGroups = [
 ];
 
 const soundLabels = { rain: '雨声', wave: '海浪', wind: '微风' };
+// Both original demos first appeared in the same gallery commit (7d1a19c).
+const firstRelease = '2026-12-29T03:04:27+08:00';
 
 const library = [
   {
     id: 'volume-slider', group: 'inputs', name: '刻度滑杆', family: 'Slider',
-    widget: volumeSlider,
+    widget: volumeSlider, publishedAt: firstRelease,
     keywords: '滑块 滑条 音量 范围 百分比 连续调节 精调 调音量 volume range',
     description: '拖动滑块或点按刻度，音量在 0% 到 100% 之间连续变化。当前读数和相邻刻度会跟随手指移动。',
     keyboard: '左右方向键微调 1%，Home 和 End 直接到达两端。',
@@ -25,7 +27,7 @@ const library = [
   },
   {
     id: 'sound-selector', group: 'choices', name: '分段音源选择器', family: 'Radio Group',
-    widget: soundSelector,
+    widget: soundSelector, publishedAt: firstRelease,
     keywords: '音源 单选 互斥 三选一 三个选项中选一个 切换音源 雨声 海浪 微风 分段控件 分段选择器 segmented control sound selector',
     description: '在雨声、海浪和微风中选一项。选中片滑过时，文字和图标会沿着边缘变色。',
     keyboard: '用方向键循环切换，Home 和 End 选择首项或末项。',
@@ -36,6 +38,20 @@ const library = [
 ];
 
 const ambient = ['sound-selector', 'volume-slider'];
+
+function catalogMonths() {
+  const format = new Intl.DateTimeFormat('zh-CN', {
+    timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long'
+  });
+  const months = new Map();
+  const latest = [...library].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  for (const entry of latest) {
+    const label = format.format(Date.parse(entry.publishedAt));
+    if (!months.has(label)) months.set(label, []);
+    months.get(label).push(entry);
+  }
+  return months;
+}
 
 function addDelivery(entry, mount) {
   library.push({

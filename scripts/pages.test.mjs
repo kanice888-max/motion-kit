@@ -94,6 +94,27 @@ test('同一天可收录整个选题池，目录没有按作者或日期限量',
   assert.deepEqual(new Set(JSON.parse(read(join(out, 'deliveries.json'))).map(e => e.key)), new Set(pool.keys()))
 })
 
+test('按北京时间跨年分月，同日按合并时间倒序，两件试作随收录时间排列', t => {
+  const tmp = workspace(t)
+  const releases = {
+    D01: '2026-12-31T16:01:00Z', M20: '2026-12-31T16:02:00Z', D02: '2026-12-31T15:59:59Z'
+  }
+  for (const id of Object.keys(releases)) {
+    const dir = join(tmp, 'works', id.startsWith('D') ? 'dot' : 'muse', '2026-12-31-' + id)
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 'component.js'), 'function mk' + id + '(host, theme, changed, initialValue) { return { value: null, setTheme() {} } }')
+  }
+  const entries = collect(tmp, item => ({ publishedAt: releases[item.id] }))
+  assert.deepEqual(entries.map(e => e.key), ['M20', 'D01', 'D02'])
+  const out = join(tmp, 'dist')
+  build(tmp, entries, out)
+  const scripts = [...entries.map(e => e.source), read(join(out, 'catalog.js'))]
+  const months = runInNewContext(scripts.join('\n') + '\n;catalogMonths()', { volumeSlider: {}, soundSelector: {} })
+  assert.deepEqual([...months.keys()], ['2027年1月', '2026年12月'])
+  assert.deepEqual(Array.from(months.get('2027年1月'), e => e.id), ['m20', 'd01'])
+  assert.deepEqual(Array.from(months.get('2026年12月'), e => e.id), ['d02', 'volume-slider', 'sound-selector'])
+})
+
 test('两位作者同日收录，保留现有试作、分类、搜索、详情和导出', t => {
   const tmp = workspace(t)
   function add(author, day, id) {

@@ -59,6 +59,7 @@ function checkOrigin(item) {
   const blob = git('rev-parse', 'HEAD:' + item.file)
   const pr = api(number)
   verify(item, { sha, title, blob }, pr, api(number + '/files'))
+  return { publishedAt: pr.merged_at }
 }
 
 export function collect(root, authorize) {
@@ -73,17 +74,19 @@ export function collect(root, authorize) {
       const item = inspect(root, file)
       if (used.has(item.id)) throw Error('题号重复 ' + key)
       used.add(item.id)
-      authorize(item)
+      const { publishedAt } = authorize(item) ?? {}
       const source = item.code.toString()
       const topic = pool.get(item.id)
       if (!topic) throw Error('没有对应选题 ' + key)
       const name = source.match(/^\s*\/\/ @name (.+)$/m)?.[1].trim() || topic.family
       const keyboard = source.match(/^\s*\/\/ @keyboard (.+)$/m)?.[1].trim() || '按 Tab 聚焦控件，使用键盘操作。'
       if (name.length > 40 || /[<>&]/.test(name)) throw Error('控件名称无效 ' + item.id)
-      entries.push({ ...topic, name, keyboard, key: item.id, date: item.date, author, source })
+      // Keep the author's work date separate from the verified merge timestamp.
+      entries.push({ ...topic, name, keyboard, key: item.id, date: item.date, author, source,
+        publishedAt: publishedAt ?? item.date + 'T00:00:00+08:00' })
     }
   }
-  return entries.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
+  return entries.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || a.id.localeCompare(b.id))
 }
 
 export function build(root, entries, out) {
@@ -103,7 +106,8 @@ export function build(root, entries, out) {
   const anchor = '  <script defer src="catalog.js"></script>'
   const page = readFileSync(html, 'utf8')
   if (!page.includes(anchor)) throw Error('找不到目录脚本')
-  writeFileSync(html, page.replace(anchor, [...files, anchor].join('\n')))
+  const catalogTag = anchor.replace('catalog.js', 'catalog.js?v=' + (process.env.GITHUB_SHA || 'local'))
+  writeFileSync(html, page.replace(anchor, [...files, catalogTag].join('\n')))
   writeFileSync(join(out, 'deliveries.json'), JSON.stringify(data, null, 2) + '\n')
 }
 

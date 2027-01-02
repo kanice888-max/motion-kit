@@ -7,6 +7,7 @@ const query = $('#query');
 const gallery = $('#gallery');
 const examplePath = '/examples/ambient';
 const cards = new Map();
+const monthHeadings = [];
 const icons = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const narrow = matchMedia('(max-width: 600px)');
@@ -39,7 +40,42 @@ function enableMasonry() {
     }
     gallery.classList.add('masonry');
   });
-  for (const { tile } of cards.values()) observer.observe(tile, { box: 'border-box' });
+  for (const item of gallery.children) observer.observe(item, { box: 'border-box' });
+}
+
+function mountMonth(label, entries) {
+  const heading = document.createElement('h2');
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-expanded', 'true');
+  toggle.setAttribute('aria-controls', entries.map(entry => 'card-' + entry.id).join(' '));
+  toggle.innerHTML = icons('chevron') + label + `<span>${entries.length} 个组件</span>`;
+  toggle.onclick = () => {
+    const collapse = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!collapse));
+    for (const entry of entries) cards.get(entry.id).tile.hidden = collapse;
+  };
+  heading.append(toggle);
+  gallery.append(heading);
+  monthHeadings.push(heading);
+  for (const entry of entries) {
+    const tile = document.createElement('article');
+    tile.id = 'card-' + entry.id;
+    tile.setAttribute('aria-label', entry.name);
+    const stage = document.createElement('div');
+    stage.className = 'stage';
+    const host = document.createElement('div');
+    host.className = 'widget';
+    stage.append(host);
+    tile.append(stage, makeLink(entry, entry.family));
+    gallery.append(tile);
+
+    const control = entry.widget.mount(host, page.dataset.theme, () => {
+      if (active === entry) renderCode();
+      if (view === examplePath) updateParts();
+    });
+    cards.set(entry.id, { entry, tile, stage, host, control, toggle });
+  }
 }
 
 function mountCatalog() {
@@ -54,23 +90,7 @@ function mountCatalog() {
     $('#categories').append(link);
   }
 
-  for (const entry of library) {
-    const tile = document.createElement('article');
-    tile.setAttribute('aria-label', entry.name);
-    const stage = document.createElement('div');
-    stage.className = 'stage';
-    const host = document.createElement('div');
-    host.className = 'widget';
-    stage.append(host);
-    tile.append(stage, makeLink(entry, entry.family));
-    gallery.append(tile);
-
-    const control = entry.widget.mount(host, page.dataset.theme, () => {
-      if (active === entry) renderCode();
-      if (view === examplePath) updateParts();
-    });
-    cards.set(entry.id, { entry, tile, stage, host, control });
-  }
+  for (const [label, entries] of catalogMonths()) mountMonth(label, entries);
   for (const key of ambient) {
     const card = cards.get(key);
     card.part = makeLink(card.entry, '');
@@ -180,16 +200,18 @@ function render(typing = false) {
   $('#detail').hidden = !detail;
   $('#return').hidden = listing;
   $('#empty').hidden = true;
+  const byMonth = listing && !group && !term;
+  for (const heading of monthHeadings) heading.hidden = !byMonth;
   let count = 0;
   // Move the mounted controls instead of reconstructing or synchronizing replicas.
-  for (const { entry, stage, tile, host } of cards.values()) {
+  for (const { entry, stage, tile, host, toggle } of cards.values()) {
     const destination = detail === entry ? $('#solo') :
       scene && ambient.includes(entry.id) ? $('#combined') : stage;
     if (host.parentElement !== destination) destination.append(host);
     const tokens = [entry.name, entry.family, entry.id, entry.keywords, entry.description,
       libraryGroups.find(g => g.id === entry.group).name];
     const match = term ? tokens.some(text => normalized(text).includes(term)) : !group || group.id === entry.group;
-    tile.hidden = !match;
+    tile.hidden = !match || (byMonth && toggle.getAttribute('aria-expanded') === 'false');
     if (match) count++;
   }
 
