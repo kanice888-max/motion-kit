@@ -9,8 +9,8 @@ const examplesPath = '/examples';
 const examples = $('#example');
 const coverParts = ['m17', 'd06'];
 const demos = [
-  { path: '/examples/covers', tile: $('#cover-example'), parts: coverParts },
-  { path: '/examples/ambient', tile: $('#ambient-example'), parts: ambient }
+  { path: '/examples/covers', tile: $('#cover-example'), parts: coverParts, exportHTML: exportCovers },
+  { path: '/examples/ambient', tile: $('#ambient-example'), parts: ambient, exportHTML: exportAmbient }
 ].filter(demo => demo.parts.every(id => library.some(entry => entry.id === id)));
 const cards = new Map();
 let covers;
@@ -134,13 +134,27 @@ function mountCatalog() {
 
   arrangeCatalog(arrangement);
   $('#example-count').textContent = demos.length;
-  for (const { tile, parts } of demos) {
+  for (const { path, tile, parts, exportHTML } of demos) {
     tile.hidden = false;
+    const links = tile.querySelector('.parts');
     for (const key of parts) {
       const card = cards.get(key);
       card.part = makeLink(card.entry, '');
-      tile.querySelector('.parts').append(card.part);
+      links.append(card.part);
     }
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.innerHTML = icons('download') + '下载组合 HTML';
+    const title = tile.querySelector('h2').textContent;
+    button.setAttribute('aria-label', '下载组合 HTML · ' + title);
+    button.onclick = () => {
+      const html = exportHTML(parts.map(id => cards.get(id)), page.dataset.theme, title);
+      downloadHTML(html, 'motion-kit-' + path.split('/').pop() + '.html');
+    };
+    actions.append(button);
+    links.after(actions);
   }
 }
 
@@ -322,25 +336,34 @@ function render(typing = false) {
 }
 
 function exportedPage() {
-  return standalone(active, cards.get(active.id).control.value, page.dataset.theme);
+  const theme = page.dataset.theme;
+  return standalone(active.name, theme, active.widget.source(cards.get(active.id).control.value, theme));
 }
 
-function standalone(entry, value, theme) {
-  const snippet = entry.widget.source(value, theme);
+function exportCovers(parts, theme) {
+  return coverDocument(parts.map(({ entry }) => entry.widget.mount), theme, covers.value);
+}
+
+function exportAmbient(parts, theme, title) {
+  const snippets = parts.map(({ entry, control }) => entry.widget.source(control.value, theme));
+  return standalone(title, theme, ...snippets);
+}
+
+function standalone(title, theme, ...snippets) {
   return `<!doctype html>
 <html lang="zh-CN" data-theme="${theme}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${entry.name} · Motion Kit</title>
+<title>${title} · Motion Kit</title>
 <style>
   body { margin: 0; display: grid; min-height: 100svh; place-items: center; font: 16px "Segoe UI", "Microsoft YaHei", sans-serif; background: ${theme === 'dark' ? '#101013' : '#f7f7f9'}; }
-  main { width: min(360px, 100% - 32px); }
+  main { width: min(360px, 100% - 32px);${snippets.length > 1 ? ' display: grid; gap: 32px;' : ''} }
 </style>
 </head>
 <body>
 <main>
-${snippet}
+${snippets.join('\n')}
 </main>
 </body>
 </html>`;
@@ -378,11 +401,6 @@ function downloadHTML(html, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 $('#download-code').onclick = () => downloadHTML(exportedPage(), active.id + '.html');
-$('#download-example').onclick = () => {
-  const mounts = coverParts.map(id => cards.get(id).entry.widget.mount);
-  const html = coverDocument(mounts, page.dataset.theme, covers.value);
-  downloadHTML(html, 'motion-kit-covers.html');
-};
 $('#copy-code').onclick = async () => {
   const code = $('#code');
   let message = '已复制到剪贴板';
